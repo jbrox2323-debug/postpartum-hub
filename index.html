@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Postpartum Hub" />
+  <title>Postpartum Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #fff8f9;
+      --card: #ffffff;
+      --foreground: #1e1b2e;
+      --muted-foreground: #6b687c;
+      --border: #f1e4e8;
+      --primary: #f43f5e;
+      --primary-foreground: #ffffff;
+      --secondary: #fdf2f4;
+      --secondary-foreground: #1e1b2e;
+      --link: #e11d48;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1016;
+        --card: #1a1b26;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --border: #2e3040;
+        --primary: #fb7185;
+        --primary-foreground: #ffffff;
+        --secondary: #252736;
+        --secondary-foreground: #f8fafc;
+        --link: #fda4af;
+      }
+    }
+    body { padding-bottom: 88px; }
+    .tap { transition: transform 0.1s ease; }
+    .tap:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- 4-Digit PIN Lock Screen -->
+  <div id="pin-lock" class="fixed inset-0 z-50 bg-[var(--background)] flex items-center justify-center p-6">
+    <div class="w-full max-w-xs bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 space-y-5 text-center shadow-sm">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-xl">🔒</div>
+      <div>
+        <h2 class="text-base font-bold">Postpartum Hub</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Enter 4-digit passcode</p>
+      </div>
+      <div class="flex justify-center gap-3" id="pin-dots">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
+      </div>
+      <p id="pin-error" class="text-xs text-rose-500 font-medium hidden">Incorrect passcode. Try again.</p>
+      <div class="grid grid-cols-3 gap-2.5 text-sm font-bold">
+        <button onclick="pressPin('1')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">1</button>
+        <button onclick="pressPin('2')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">2</button>
+        <button onclick="pressPin('3')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">3</button>
+        <button onclick="pressPin('4')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">4</button>
+        <button onclick="pressPin('5')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">5</button>
+        <button onclick="pressPin('6')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">6</button>
+        <button onclick="pressPin('7')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">7</button>
+        <button onclick="pressPin('8')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">8</button>
+        <button onclick="pressPin('9')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">9</button>
+        <button onclick="clearPin()" class="tap py-3 rounded-2xl text-xs text-[var(--muted-foreground)]">Clear</button>
+        <button onclick="pressPin('0')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">0</button>
+        <button onclick="delPin()" class="tap py-3 rounded-2xl text-xs text-[var(--muted-foreground)]">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-base shadow-sm shrink-0">🌸</div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold tracking-tight truncate">Postpartum Hub</h1>
+          <p id="header-clock" class="text-xs text-[var(--muted-foreground)] truncate">Loading...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="checklist-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">0/0</span>
+        <button onclick="lockApp()" title="Lock" class="tap px-2 py-1 rounded-xl bg-[var(--secondary)] text-xs">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 py-4 space-y-4">
+    <!-- TAB 1: TODAY -->
+    <section id="tab-today" class="tab-panel space-y-4">
+      <!-- Live Shift Hero -->
+      <div class="rounded-3xl border border-rose-500/25 bg-gradient-to-br from-rose-500/15 via-amber-500/10 to-violet-500/15 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> Live Shift
+          </span>
+          <div class="inline-flex rounded-xl bg-[var(--card)]/80 border border-[var(--border)] p-0.5 text-xs">
+            <button onclick="setPhase('w12')" id="btn-w12" class="px-2.5 py-1 rounded-lg font-semibold transition">Wks 1–2</button>
+            <button onclick="setPhase('w3p')" id="btn-w3p" class="px-2.5 py-1 rounded-lg font-semibold transition">Wk 3+</button>
+          </div>
+        </div>
+        <div id="live-shift-box" class="space-y-2"></div>
+      </div>
+
+      <!-- HALT Check-In -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">HALT Check-In</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Tap what you feel, then log</p>
+          </div>
+          <button onclick="logHalt()" class="tap px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-semibold shrink-0">Log HALT</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="toggleHalt('Hungry')" data-halt="Hungry" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">🍎</span>
+            <div><div class="text-xs font-bold">Hungry</div><div class="text-xs text-[var(--muted-foreground)]">Snack / warm meal</div></div>
+          </button>
+          <button onclick="toggleHalt('Angry')" data-halt="Angry" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">😮‍💨</span>
+            <div><div class="text-xs font-bold">Frustrated</div><div class="text-xs text-[var(--muted-foreground)]">Hand off &amp; breathe</div></div>
+          </button>
+          <button onclick="toggleHalt('Lonely')" data-halt="Lonely" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">💬</span>
+            <div><div class="text-xs font-bold">Lonely</div><div class="text-xs text-[var(--muted-foreground)]">Text / coffee / group</div></div>
+          </button>
+          <button onclick="toggleHalt('Tired')" data-halt="Tired" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">😴</span>
+            <div><div class="text-xs font-bold">Tired</div><div class="text-xs text-[var(--muted-foreground)]">Tap out &amp; rest</div></div>
+          </button>
+        </div>
+        <div id="halt-tip" class="hidden text-xs rounded-2xl bg-violet-500/10 border border-violet-500/20 p-3 space-y-1"></div>
+        <div id="halt-log-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Daily Recovery Tracker -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">Daily Recovery</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">3–4x walks &amp; daily care</p>
+          </div>
+          <button onclick="resetDaily()" class="text-xs font-semibold text-rose-500">Reset day</button>
+        </div>
+        <div class="grid grid-cols-4 gap-2" id="walk-buttons"></div>
+        <div class="grid grid-cols-3 gap-2" id="daily-care-buttons"></div>
+      </div>
+
+      <!-- Affirmation + Quick Note -->
+      <div class="rounded-3xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 to-rose-500/10 p-4 space-y-3">
+        <div class="flex items-start gap-2.5">
+          <span class="text-lg">💛</span>
+          <p class="text-xs leading-relaxed font-medium">
+            You are amazing. Soreness is temporary—your whole body is healing. Be kind and go slow.
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <input id="quick-note-input" type="text" placeholder="Quick note to myself..." class="flex-1 min-w-0 text-xs px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+          <button onclick="addNoteFromInput('quick-note-input')" class="tap px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold shrink-0">Save</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCHEDULE -->
+    <section id="tab-schedule" class="tab-panel hidden space-y-3">
+      <div class="flex rounded-2xl bg-[var(--card)] border border-[var(--border)] p-1 text-xs">
+        <button onclick="setScheduleView('shifts')" id="sv-shifts" class="flex-1 py-2 rounded-xl font-semibold transition">10-Hr Shifts</button>
+        <button onclick="setScheduleView('grandma')" id="sv-grandma" class="flex-1 py-2 rounded-xl font-semibold transition">Mom Ops</button>
+        <button onclick="setScheduleView('pilates')" id="sv-pilates" class="flex-1 py-2 rounded-xl font-semibold transition">Pilates &amp; PT</button>
+      </div>
+      <div id="schedule-content" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Checklist</h2>
+            <p id="checklist-progress-text" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <input id="checklist-search" oninput="renderChecklist()" type="text" placeholder="Search..." class="text-xs px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-36" />
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="checklist-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <div id="checklist-container" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 4: CARE, FOOD & FIBER -->
+    <section id="tab-care" class="tab-panel hidden space-y-4">
+      <!-- Meal Wish List -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-3xl border border-rose-500/25 bg-rose-500/10 p-3.5 space-y-1">
+          <div class="text-lg">🍣</div>
+          <div class="text-xs font-bold">Delica</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Salmon Bowl</div>
+        </div>
+        <div class="rounded-3xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 space-y-1">
+          <div class="text-lg">🍵</div>
+          <div class="text-xs font-bold">Fancy Matcha Place</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Veggie miso &amp; wholesome dishes</div>
+        </div>
+      </div>
+
+      <!-- Daily Fiber & What to Eat -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">🌾 Daily Fiber &amp; What to Eat</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Tap what you ate today</p>
+          </div>
+          <span id="fiber-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">0g / 25g</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="fiber-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2" id="fiber-buttons"></div>
+        <div class="text-xs rounded-2xl bg-[var(--secondary)] p-2.5 text-[var(--muted-foreground)]">
+          <span class="font-semibold text-[var(--foreground)]">Zero-prep backup:</span> Jessie &amp; Laurent, Locale, CookUnity, Milky Oat, freezer soups &amp; bone broth.
+        </div>
+      </div>
+
+      <!-- DoorDash Dates Tracker -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">🛵 DoorDash Dates</h2>
+          <span id="doordash-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">0</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="quickDoorDash('Delica — Salmon Bowl')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-semibold">+ Delica Salmon</button>
+          <button onclick="quickDoorDash('Fancy Matcha Place — Veggie Miso')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold">+ Matcha Miso</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="dd-date" type="date" class="text-xs px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          <input id="dd-item" type="text" placeholder="Order..." class="flex-1 min-w-0 text-xs px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          <button onclick="addDoorDash()" class="tap px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold shrink-0">Log</button>
+        </div>
+        <div id="doordash-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Watches & Support Pills -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+        <h2 class="text-sm font-bold">🎬 Cozy Watches &amp; 💬 Support</h2>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">Hope Floats</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">Sister Act</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">K-Drama</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">AGY Ideas</span>
+          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Jan: Therapist</span>
+          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Maven</span>
+          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">BetterHelp</span>
+          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Mommy Groups</span>
+        </div>
+      </div>
+
+      <!-- Collapsible C-Section Reminders -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden">
+        <button onclick="toggleRemindersBox()" class="w-full p-4 flex items-center justify-between text-left">
+          <div>
+            <h2 class="text-sm font-bold">🩺 10 C-Section Recovery Reminders</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Tap to expand</p>
+          </div>
+          <span id="rem-arrow" class="text-xs font-bold text-[var(--muted-foreground)]">▼</span>
+        </button>
+        <div id="recovery-reminders-list" class="hidden px-4 pb-4 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: NOTES -->
+    <section id="tab-notes" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">💌 Notes to Myself</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Saved on device for your letter</p>
+          </div>
+          <button onclick="copyAllNotes()" id="copy-notes-btn" class="text-xs px-3 py-1.5 rounded-xl bg-[var(--secondary)] font-semibold">Copy all</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="notes-tab-input" type="text" placeholder="Add a reflection or win..." class="flex-1 min-w-0 text-xs px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          <button onclick="addNoteFromInput('notes-tab-input')" class="tap px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold shrink-0">Add</button>
+        </div>
+        <div id="notes-list" class="space-y-2"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-3 space-y-0.5"><div class="font-bold">✨ You're Amazing</div><div class="text-[var(--muted-foreground)]">Credit your body &amp; mind.</div></div>
+        <div class="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-3 space-y-0.5"><div class="font-bold">⏳ Temporary</div><div class="text-[var(--muted-foreground)]">Soreness is healing.</div></div>
+        <div class="rounded-2xl border border-violet-500/20 bg-violet-500/10 p-3 space-y-0.5"><div class="font-bold">🧠 Check HALT</div><div class="text-[var(--muted-foreground)]">Name what you need.</div></div>
+        <div class="rounded-2xl border border-sky-500/20 bg-sky-500/10 p-3 space-y-0.5"><div class="font-bold">🎀 So Prepared</div><div class="text-[var(--muted-foreground)]">Built for convenience.</div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-2 py-1.5">
+    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
+      <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">🏠</span><span>Today</span></button>
+      <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">🕒</span><span>Schedule</span></button>
+      <button onclick="switchTab('checklist')" data-tab="checklist" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">✅</span><span>Checklist</span></button>
+      <button onclick="switchTab('care')" data-tab="care" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">🥣</span><span>Care</span></button>
+      <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">💌</span><span>Notes</span></button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'jessica_postpartum_hub_v1';
+
+    const SHIFTS = [
+      { start: 19.5, end: 27.5, label: '7:30 PM – 3:30 AM', title: 'Core Night Shift', you: 'On Duty (feeds & soothing)', chris: 'Sleeping', mom: 'Sleeping' },
+      { start: 3.5, end: 5.5, label: '3:30 AM – 5:30 AM', title: 'Morning Overlap #1', you: 'Start dozing if settled', chris: 'Standby after 5 AM', mom: 'Sleeping' },
+      { start: 5.5, end: 6.5, label: '5:30 AM – 6:30 AM', title: 'Morning Handoff', you: 'Asleep by 6:30 AM', chris: 'Takes over baby', mom: 'Wakes ~7 AM' },
+      { start: 6.5, end: 8.5, label: '6:30 AM – 8:30 AM', title: 'Deep Sleep + Reset', you: 'Protected Sleep', chris: 'Baby + Big Sis prep', mom: 'Bottles & laundry' },
+      { start: 8.5, end: 9.25, label: '8:30 AM – 9:15 AM', title: 'Drop-Off Bridge', you: 'Protected Sleep', chris: 'Big Sis drop-off', mom: 'Baby bridge' },
+      { start: 9.25, end: 15.5, label: '9:15 AM – 3:30 PM', title: 'Sleep + Day Shift', you: 'Protected Sleep (~3:30 wake)', chris: 'Baby day shift', mom: 'Laundry fold & lunch' },
+      { start: 15.5, end: 16.5, label: '3:30 PM – 4:30 PM', title: 'Afternoon Overlap #2', you: 'Awake! Eat & take baby', chris: 'Free afternoon block', mom: 'Wraps downtime' },
+      { start: 16.5, end: 17.5, label: '4:30 PM – 5:30 PM', title: 'Pickup Window', you: 'On Duty / swap w/ Partner', chris: 'Free (or Wk 3+ pickup)', mom: 'Big Sis 5 PM pickup' },
+      { start: 17.5, end: 19.5, label: '5:30 PM – 7:30 PM', title: 'Dinner & Wind-Down', you: 'Dinner + 7 PM night cart', chris: 'Dinner & Big Sis bed', mom: 'Dishes, off at 7 PM' }
+    ];
+
+    const CHECKLIST_DATA = [
+      { section: '1. Pre-Op & Hospital', color: 'sky', items: ['Photo ID, insurance card, pre-reg forms, pediatrician info', 'Confirm NPO cutoffs (8h food / 2h clear liquids)', 'Confirm Hibiclens antiseptic shower', 'Remove jewelry, nail polish & contacts (pack glasses)', 'Share feeding plan (colostrum Days 1–2 → 2 oz RTF formula)'] },
+      { section: '2. Feeding & Milk Suppression', color: 'violet', items: ['Button-down PJs / zip hoodies / nursing tanks', 'Travel nipple balm', 'Nursing pillow (optional)', '2–3 tight wire-free sports bras (Days 3+)', 'Disposable nursing pads (3–4 days)', 'Cold gel packs or chilled cabbage leaves', 'Ask OB about Sudafed before discharge', 'Peppermint tea / Altoids', 'Home formula station (2 oz RTF, powder, pitcher, glass bottles)'] },
+      { section: '3. Hospital Bag — For You', color: 'rose', items: ['2–3 ultra-soft high-waisted underwear', 'High-waisted loungewear / nightgowns', 'Robe & shower sandals (optional)', 'Grip socks & slip-on slippers', 'Phone & extra-long charger (6–10 ft)', 'Favorite post-op snacks', 'Favorite pillow/blanket & entertainment', 'Toiletries (brush, paste, deodorant, hairbrush, chapstick, lotion, ties/headband)', 'Frida Mom upside-down peri bottle'] },
+      { section: '4. Partner, Baby & Big Sis', color: 'amber', items: ['Partner: warm layers, snacks, water, overnight bag, camera', 'Baby: 2–3 two-way zip sleepers (NB & 0–3M)', 'Baby: Going-home outfit (NB & 0–3M), hat, blanket (+ extra wipes/diapers)', 'Baby: Installed infant car seat', 'Big Sis: Day 22 Advent Present', 'Big Sis: Day 23 Advent Present', 'Big Sis: Day 24 Advent Present', 'Big Sis: Day 25 Advent Present', 'Big Sis: Day 26 Advent Present', 'Big Sis: Big Sis Gift'] },
+      { section: '5. Home Recovery & To-Dos', color: 'emerald', items: ['"No-Bending" zone at waist height', 'Countertop bottle station', 'Pillow fort for incline sleep', 'Pantry: prune juice, peppermint tea, snacks, maxi pads', 'School drop-off & no-lifting help confirmed', '6+ Wks: Prioritize Preggo Pilates + quick 1–2 visit PT check', 'Jan: Start support (Therapist, Maven, BetterHelp, mommy groups)', 'Send baby photos (Work, Mom Groups & Friends)', 'Register Baby\'s Trump Account when SSN arrives', 'Return Dino Pups Lava set & Eufy bottle washer'] }
+    ];
+
+    const RECOVERY_REMINDERS = [
+      ['Lower expectations', 'Expect fatigue, after-pains, lochia, engorgement & hormones.'],
+      ['Be cautious', 'Nothing heavier than baby; pillow over incision.'],
+      ['Accept help', 'Have others bring baby; say yes to meals & laundry.'],
+      ['Watch incision', 'Keep clean, loose clothes; call OB for fever/redness/oozing.'],
+      ['Medicate', 'Stay ahead of pain with prescribed meds.'],
+      ['Relieve gas', 'Avoid gassy foods; left side + knees up + deep breaths.'],
+      ['Keep regular', 'No pushing; fiber, fluids, stool softener.'],
+      ['Nourish', 'Keep water & healthy snacks within reach.'],
+      ['Move gently', 'Ankle flexes in bed; walk 3–4x daily around house.'],
+      ['Kegels', 'Start right away; nothing in vagina for 4–6 wks.']
+    ];
+
+    const DEFAULT_NOTES = [
+      { id: 'n1', date: 'Dec 27', text: 'Be kind to your whole body: hormones, meds, engorgement, carpal tunnel, C-section soreness—it is all completely normal. Go slow.' }
+    ];
+
+    let state = loadState();
+    let currentTab = 'today';
+    let scheduleView = 'shifts';
+    let openSection = 0;
+
+    function loadState() {
+      const defaults = {
+        phase: 'w12', halt: [], haltLogs: [], walks: [false, false, false, false],
+        care: { '💊 Meds': false, '💧 Water': false, '🌾 Fiber': false, '✨ Kegels': false, '🫁 Breath': false, '🩹 Incision': false },
+        fiber: {}, doordash: [], checked: {}, notes: DEFAULT_NOTES
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) {}
+      return defaults;
+    }
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('text-rose-600', active);
+        b.classList.toggle('dark:text-rose-300', active);
+        b.classList.toggle('bg-rose-500/10', active);
+        b.classList.toggle('text-[var(--muted-foreground)]', !active);
+      });
+      if (tab === 'schedule') renderSchedule();
+      if (tab === 'checklist') renderChecklist();
+      if (tab === 'notes') renderNotes();
+    }
+
+    function setPhase(p) { state.phase = p; saveState(); renderLiveShift(); if (currentTab === 'schedule') renderSchedule(); }
+
+    function getCurrentShiftIndex() {
+      const now = new Date();
+      const h = now.getHours() + now.getMinutes() / 60;
+      if (h >= 19.5 || h < 3.5) return 0;
+      for (let i = 1; i < SHIFTS.length; i++) if (h >= SHIFTS[i].start && h < SHIFTS[i].end) return i;
+      return 0;
+    }
+
+    function renderLiveShift() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const idx = getCurrentShiftIndex();
+      const s = SHIFTS[idx];
+      const next = SHIFTS[(idx + 1) % SHIFTS.length];
+      document.getElementById('header-clock').textContent = `${timeStr} • ${s.title}`;
+
+      ['w12', 'w3p'].forEach(p => {
+        const b = document.getElementById('btn-' + p);
+        const active = state.phase === p;
+        b.classList.toggle('bg-rose-500', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('text-[var(--muted-foreground)]', !active);
+      });
+
+      document.getElementById('live-shift-box').innerHTML = `
+        <div class="text-base font-bold">${s.title} <span class="text-xs font-medium text-[var(--muted-foreground)]">(${s.label})</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">
+          <div class="rounded-xl bg-[var(--card)]/80 px-2.5 py-1.5"><span class="font-bold text-rose-600 dark:text-rose-300">You:</span> ${s.you}</div>
+          <div class="rounded-xl bg-[var(--card)]/80 px-2.5 py-1.5"><span class="font-bold text-sky-600 dark:text-sky-300">Partner:</span> ${s.chris}</div>
+          ${state.phase === 'w12' ? `<div class="rounded-xl bg-[var(--card)]/80 px-2.5 py-1.5"><span class="font-bold text-amber-600 dark:text-amber-300">Mom:</span> ${s.mom}</div>` : ''}
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]">Next: ${next.label} (${next.title})</div>
+      `;
+    }
+
+    const HALT_TIPS = {
+      Hungry: 'Grab bone broth, a snack, or order Delica / Matcha Place.',
+      Angry: 'Hand baby to Partner or Mom and take 5 minutes to breathe.',
+      Lonely: 'Send a photo to your mom groups or a friend.',
+      Tired: 'Protect your sleep! Tap out or use the 3:30 AM overlap.'
+    };
+
+    function toggleHalt(item) {
+      const i = state.halt.indexOf(item);
+      if (i >= 0) state.halt.splice(i, 1); else state.halt.push(item);
+      saveState(); renderHalt();
+    }
+
+    function renderHalt() {
+      document.querySelectorAll('.halt-btn').forEach(btn => {
+        const active = state.halt.includes(btn.dataset.halt);
+        btn.classList.toggle('border-violet-500', active);
+        btn.classList.toggle('bg-violet-500/10', active);
+      });
+      const tipEl = document.getElementById('halt-tip');
+      if (!state.halt.length) tipEl.classList.add('hidden');
+      else {
+        tipEl.classList.remove('hidden');
+        tipEl.innerHTML = state.halt.map(h => `<div><span class="font-bold">${h}:</span> ${HALT_TIPS[h]}</div>`).join('');
+      }
+    }
+
+    function logHalt() {
+      const items = state.halt.length ? state.halt.join(', ') : 'Feeling good';
+      const now = new Date();
+      const stamp = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      state.haltLogs.unshift({ id: 'h_' + Date.now(), stamp, items });
+      if (state.haltLogs.length > 15) state.haltLogs.pop();
+      saveState(); renderHaltLogs();
+    }
+
+    function deleteHaltLog(id) { state.haltLogs = state.haltLogs.filter(x => x.id !== id); saveState(); renderHaltLogs(); }
+
+    function renderHaltLogs() {
+      document.getElementById('halt-log-list').innerHTML = state.haltLogs.slice(0, 4).map(h => `
+        <div class="text-xs rounded-xl bg-[var(--secondary)] px-3 py-1.5 flex items-center justify-between gap-2">
+          <span><span class="font-semibold text-violet-600 dark:text-violet-300">${h.stamp}:</span> ${h.items}</span>
+          <button onclick="deleteHaltLog('${h.id}')" class="text-[var(--muted-foreground)]">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleWalk(i) { state.walks[i] = !state.walks[i]; saveState(); renderDaily(); }
+    function toggleCare(k) { state.care[k] = !state.care[k]; saveState(); renderDaily(); }
+    function resetDaily() { state.walks = [false,false,false,false]; Object.keys(state.care).forEach(k => state.care[k]=false); state.halt=[]; saveState(); renderDaily(); renderHalt(); }
+
+    function renderDaily() {
+      document.getElementById('walk-buttons').innerHTML = state.walks.map((d, i) => `
+        <button onclick="toggleWalk(${i})" class="tap py-2 rounded-2xl border text-xs font-bold transition ${d ? 'bg-emerald-500 text-white border-emerald-500' : 'border-[var(--border)]'}">
+          🚶 ${i + 1} ${d ? '✓' : ''}
+        </button>
+      `).join('');
+      document.getElementById('daily-care-buttons').innerHTML = Object.entries(state.care).map(([k, d]) => `
+        <button onclick="toggleCare('${k}')" class="tap py-2 px-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-between transition ${d ? 'bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-300' : 'border-[var(--border)]'}">
+          <span>${k}</span><span>${d ? '✓' : ''}</span>
+        </button>
+      `).join('');
+    }
+
+    function setScheduleView(v) { scheduleView = v; renderSchedule(); }
+
+    function renderSchedule() {
+      ['shifts', 'grandma', 'pilates'].forEach(v => {
+        const b = document.getElementById('sv-' + v);
+        const active = scheduleView === v;
+        b.classList.toggle('bg-rose-500', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('text-[var(--muted-foreground)]', !active);
+      });
+      const el = document.getElementById('schedule-content');
+      const curIdx = getCurrentShiftIndex();
+      if (scheduleView === 'shifts') {
+        el.innerHTML = SHIFTS.map((s, i) => `
+          <div class="bg-[var(--card)] border rounded-2xl p-3 space-y-1 ${i === curIdx ? 'border-rose-500 bg-rose-500/5' : 'border-[var(--border)]'}">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">${s.label} • ${s.title}</span>
+              ${i === curIdx ? '<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold">NOW</span>' : ''}
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">You: ${s.you} • Partner: ${s.chris}${state.phase === 'w12' ? ' • Mom: ' + s.mom : ''}</div>
+          </div>
+        `).join('');
+      } else if (scheduleView === 'grandma') {
+        const ops = [
+          ['7:00–8:30 AM', 'Wash/sterilize bottles & start baby laundry'],
+          ['8:30–9:15 AM', 'Baby bridge while Partner drives Big Sis'],
+          ['9:15 AM–12 PM', 'Fold laundry & prep easy lunch/snacks'],
+          ['12:00–4:30 PM', 'Downtime! (Partner has baby until 3:30 PM)'],
+          ['4:30–6:00 PM', 'Big Sis 5 PM pickup + VIP snack & crafts'],
+          ['6:00–7:00 PM', 'Wash dinner dishes/bottles, off at 7 PM']
+        ];
+        el.innerHTML = ops.map(([t, d]) => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex justify-between gap-3 text-xs"><span class="font-bold text-amber-600 dark:text-amber-300 shrink-0">${t}</span><span class="text-right text-[var(--muted-foreground)]">${d}</span></div>`).join('');
+      } else {
+        el.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2">
+            <div class="text-xs font-bold text-rose-600 dark:text-rose-300">Bay Club SF (3:30–7:30 PM Awake Window, Wks 6+)</div>
+            <div class="space-y-1.5 text-xs">
+              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Therapeutic Yoga</b> (Main Club)</span><span class="font-semibold">4:00 PM</span></div>
+              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Mat Pilates on Lawn</b> (Waterfront)</span><span class="font-semibold">6:00 PM</span></div>
+              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Roll &amp; Restore</b> (Main Club)</span><span class="font-semibold">6:00 PM</span></div>
+              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Private Reformer</b> (Local Club)</span><span class="font-semibold">3:30–5:30 PM</span></div>
+            </div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-1.5 text-xs">
+            <div class="font-bold text-violet-600 dark:text-violet-300">Priority Postnatal &amp; Quick PT Check</div>
+            <div><b>Preggo Pilates</b> (Local Studio) — Early Postnatal &amp; Baby &amp; Me.</div>
+            <div><b>Pelvic Floor PT (1–2 visits):</b> Local Pelvic Floor PT.</div>
+          </div>
+        `;
+      }
+    }
+
+    function toggleSection(si) { openSection = openSection === si ? -1 : si; renderChecklist(); }
+    function toggleCheck(key) { state.checked[key] = !state.checked[key]; saveState(); renderChecklist(); updateChecklistBadge(); }
+
+    function updateChecklistBadge() {
+      let total = 0, done = 0;
+      CHECKLIST_DATA.forEach((sec, si) => sec.items.forEach((_, ii) => { total++; if (state.checked[`${si}-${ii}`]) done++; }));
+      document.getElementById('checklist-badge').textContent = `${done}/${total}`;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const bar = document.getElementById('checklist-bar');
+      const txt = document.getElementById('checklist-progress-text');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = `${done} of ${total} done (${pct}%)`;
+    }
+
+    function renderChecklist() {
+      const q = (document.getElementById('checklist-search')?.value || '').toLowerCase();
+      document.getElementById('checklist-container').innerHTML = CHECKLIST_DATA.map((sec, si) => {
+        const filtered = sec.items.map((item, ii) => ({ item, key: `${si}-${ii}` })).filter(x => !q || x.item.toLowerCase().includes(q));
+        if (!filtered.length) return '';
+        const secDone = sec.items.filter((_, ii) => state.checked[`${si}-${ii}`]).length;
+        const isOpen = q ? true : openSection === si;
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden">
+            <button onclick="toggleSection(${si})" class="w-full p-3.5 flex items-center justify-between text-left">
+              <span class="text-xs font-bold">${sec.section}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-${sec.color}-500/15 text-${sec.color}-600 dark:text-${sec.color}-300">${secDone}/${sec.items.length}</span>
+            </button>
+            ${isOpen ? `<div class="px-3.5 pb-3.5 space-y-1.5">${filtered.map(({ item, key }) => {
+              const isDone = !!state.checked[key];
+              return `
+                <label class="flex items-start gap-2.5 p-2 rounded-2xl border border-[var(--border)] cursor-pointer ${isDone ? 'opacity-55 bg-[var(--secondary)]' : ''}">
+                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${key}')" class="mt-0.5 accent-emerald-500 shrink-0" />
+                  <span class="text-xs ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${item}</span>
+                </label>
+              `;
+            }).join('')}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      updateChecklistBadge();
+    }
+
+    function quickDoorDash(label) {
+      const dateEl = document.getElementById('dd-date');
+      const date = (dateEl && dateEl.value) ? dateEl.value : new Date().toISOString().slice(0, 10);
+      state.doordash.unshift({ id: 'd_' + Date.now(), date, item: label });
+      saveState(); renderDoorDash();
+    }
+
+    function addDoorDash() {
+      const dateEl = document.getElementById('dd-date');
+      const itemEl = document.getElementById('dd-item');
+      const item = itemEl.value.trim();
+      if (!item) return;
+      const date = (dateEl && dateEl.value) ? dateEl.value : new Date().toISOString().slice(0, 10);
+      state.doordash.unshift({ id: 'd_' + Date.now(), date, item });
+      itemEl.value = ''; saveState(); renderDoorDash();
+    }
+
+    function deleteDoorDash(id) { state.doordash = state.doordash.filter(d => d.id !== id); saveState(); renderDoorDash(); }
+
+    function renderDoorDash() {
+      const dateEl = document.getElementById('dd-date');
+      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      document.getElementById('doordash-count').textContent = state.doordash.length;
+      document.getElementById('doordash-list').innerHTML = state.doordash.map(d => `
+        <div class="text-xs rounded-xl bg-[var(--secondary)] px-3 py-1.5 flex items-center justify-between gap-2">
+          <span><span class="font-bold text-amber-600 dark:text-amber-300">${d.date}:</span> ${d.item}</span>
+          <button onclick="deleteDoorDash('${d.id}')" class="text-[var(--muted-foreground)]">✕</button>
+        </div>
+      `).join('');
+    }
+
+    const FIBER_ITEMS = [
+      { key: 'oats', label: '🥣 Oats / Wheat', grams: 5 },
+      { key: 'veggies', label: '🥦 Veggies / Miso', grams: 5 },
+      { key: 'fruit', label: '🍓 Fruit', grams: 5 },
+      { key: 'nuts', label: '🥜 Nuts / Chia', grams: 5 },
+      { key: 'prune', label: '🧃 Prune / Water', grams: 3 },
+      { key: 'softener', label: '💊 Softener', grams: 2 }
+    ];
+
+    function toggleFiber(key) { state.fiber[key] = !state.fiber[key]; saveState(); renderFiber(); }
+
+    function renderFiber() {
+      let total = 0;
+      FIBER_ITEMS.forEach(f => { if (state.fiber[f.key]) total += f.grams; });
+      document.getElementById('fiber-badge').textContent = `${total}g / 25g`;
+      document.getElementById('fiber-bar').style.width = Math.min(100, Math.round((total / 25) * 100)) + '%';
+      document.getElementById('fiber-buttons').innerHTML = FIBER_ITEMS.map(f => {
+        const done = !!state.fiber[f.key];
+        return `
+          <button onclick="toggleFiber('${f.key}')" class="tap py-2 px-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-between transition ${done ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'border-[var(--border)]'}">
+            <span>${f.label}</span><span>${done ? '✓' : '+' + f.grams + 'g'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleRemindersBox() {
+      const box = document.getElementById('recovery-reminders-list');
+      const hidden = box.classList.toggle('hidden');
+      document.getElementById('rem-arrow').textContent = hidden ? '▼' : '▲';
+    }
+
+    function renderRecoveryReminders() {
+      document.getElementById('recovery-reminders-list').innerHTML = RECOVERY_REMINDERS.map(([t, b]) => `
+        <div class="rounded-2xl bg-[var(--secondary)] p-2.5 text-xs"><span class="font-bold">${t}:</span> <span class="text-[var(--muted-foreground)]">${b}</span></div>
+      `).join('');
+    }
+
+    function addNoteFromInput(inputId) {
+      const inp = document.getElementById(inputId);
+      const val = inp.value.trim();
+      if (!val) return;
+      const date = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+      state.notes.unshift({ id: 'n_' + Date.now(), date, text: val });
+      inp.value = ''; saveState(); renderNotes();
+      if (inputId === 'quick-note-input') switchTab('notes');
+    }
+
+    function deleteNote(id) { state.notes = state.notes.filter(n => n.id !== id); saveState(); renderNotes(); }
+
+    function copyAllNotes() {
+      navigator.clipboard?.writeText(state.notes.map(n => `- ${n.date}: ${n.text}`).join('\n'));
+      const btn = document.getElementById('copy-notes-btn');
+      btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy all', 1500);
+    }
+
+    function renderNotes() {
+      document.getElementById('notes-list').innerHTML = state.notes.map(n => `
+        <div class="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-3 flex items-start justify-between gap-2 text-xs">
+          <div><span class="font-bold text-rose-600 dark:text-rose-300">${n.date}:</span> ${n.text}</div>
+          <button onclick="deleteNote('${n.id}')" class="text-[var(--muted-foreground)] px-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    const APP_PIN = '1227';
+    let pinEntry = '';
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots span');
+      dots.forEach((d, i) => {
+        d.classList.toggle('bg-rose-500', i < pinEntry.length);
+        d.classList.toggle('border-rose-500', i < pinEntry.length);
+      });
+    }
+
+    function pressPin(n) {
+      if (pinEntry.length >= 4) return;
+      document.getElementById('pin-error').classList.add('hidden');
+      pinEntry += n;
+      updatePinDots();
+      if (pinEntry.length === 4) {
+        if (pinEntry === APP_PIN) {
+          sessionStorage.setItem('pp_hub_unlocked', '1');
+          document.getElementById('pin-lock').classList.add('hidden');
+          pinEntry = '';
+          updatePinDots();
+        } else {
+          document.getElementById('pin-error').classList.remove('hidden');
+          setTimeout(() => { pinEntry = ''; updatePinDots(); }, 350);
+        }
+      }
+    }
+
+    function delPin() { pinEntry = pinEntry.slice(0, -1); updatePinDots(); }
+    function clearPin() { pinEntry = ''; document.getElementById('pin-error').classList.add('hidden'); updatePinDots(); }
+    function lockApp() { sessionStorage.removeItem('pp_hub_unlocked'); pinEntry = ''; updatePinDots(); document.getElementById('pin-lock').classList.remove('hidden'); }
+
+    if (sessionStorage.getItem('pp_hub_unlocked') === '1') {
+      document.getElementById('pin-lock').classList.add('hidden');
+    }
+
+    renderLiveShift(); renderHalt(); renderHaltLogs(); renderDaily(); renderDoorDash(); renderFiber(); renderRecoveryReminders(); updateChecklistBadge(); switchTab('today');
+    setInterval(renderLiveShift, 60000);
+  </script>
+</body>
+</html>
