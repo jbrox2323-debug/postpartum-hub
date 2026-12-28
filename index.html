@@ -36,7 +36,7 @@
       }
     }
     html { font-size: 17px; }
-    body { padding-bottom: 100px; }
+    body { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
     .tap { transition: transform 0.1s ease; }
     .tap:active { transform: scale(0.97); }
   </style>
@@ -91,6 +91,11 @@
     </div>
   </header>
 
+  <!-- Due Reminder Alert Banner -->
+  <div id="due-reminder-banner" class="hidden sticky top-[65px] z-30 px-4 pt-2">
+    <div class="max-w-xl mx-auto rounded-2xl bg-rose-600 text-white p-3.5 shadow-lg space-y-2" id="due-reminder-content"></div>
+  </div>
+
   <main class="max-w-xl mx-auto px-4 py-4 space-y-4">
     <!-- TAB 1: TODAY -->
     <section id="tab-today" class="tab-panel space-y-4">
@@ -106,6 +111,21 @@
           </div>
         </div>
         <div id="live-shift-box" class="space-y-2"></div>
+      </div>
+
+      <!-- Reminders Card -->
+      <div id="reminders-card" class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">⏰ Reminders</h2>
+            <p id="reminders-subtitle" class="text-xs text-[var(--muted-foreground)]">Add reminders via Chat</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="notif-enable-btn" onclick="enableBrowserNotifications()" class="hidden tap px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-xs font-semibold text-[var(--foreground)]">🔔 Alerts</button>
+            <button onclick="openChat('Remind me ')" class="tap px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 text-sm font-semibold">+ Add</button>
+          </div>
+        </div>
+        <div id="reminders-list" class="space-y-2"></div>
       </div>
 
       <!-- HALT Check-In -->
@@ -346,8 +366,11 @@
     </section>
   </main>
 
-  <!-- Bottom Tab Bar -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-1.5 py-2">
+  <!-- Bottom Tab Bar (Solid) -->
+  <nav
+    class="fixed bottom-0 inset-x-0 z-40 bg-[var(--card)] border-t border-[var(--border)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-1.5 pt-2"
+    style="padding-bottom: max(0.55rem, env(safe-area-inset-bottom, 0px));"
+  >
     <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
       <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">🏠</span><span>Today</span></button>
       <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">🕒</span><span>Schedule</span></button>
@@ -356,6 +379,81 @@
       <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">💌</span><span>Notes</span></button>
     </div>
   </nav>
+
+  <!-- Floating Chat / Quick Add Button -->
+  <button
+    id="chat-fab"
+    onclick="openChat()"
+    style="bottom: calc(82px + env(safe-area-inset-bottom, 0px));"
+    class="tap fixed right-4 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-rose-500 to-violet-600 text-white text-sm font-bold shadow-lg shadow-rose-500/25"
+  >
+    <span>✨</span><span>Chat / Add</span>
+    <span id="chat-fab-badge" class="hidden px-1.5 py-0.5 rounded-full bg-white text-rose-600 text-xs font-extrabold leading-none">0</span>
+  </button>
+
+  <!-- Slide-Up Hub Assistant Chat Drawer -->
+  <div id="chat-drawer" class="hidden fixed inset-0 z-[45] bg-black/45 backdrop-blur-xs flex items-end justify-center">
+    <div onclick="closeChat()" class="absolute inset-0"></div>
+    <div class="relative w-full max-w-xl h-[86dvh] bg-[var(--background)] border-t border-x border-[var(--border)] rounded-t-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Chat Header -->
+      <div class="bg-[var(--card)] border-b border-[var(--border)] px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-violet-600 text-white flex items-center justify-center text-base shrink-0">✨</div>
+          <div class="min-w-0">
+            <h2 class="text-base font-bold truncate">Hub Assistant</h2>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">Add items, log care, or set reminders</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="clearChat()" class="tap px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-xs font-semibold text-[var(--muted-foreground)]">Clear</button>
+          <button onclick="closeChat()" class="tap px-3 py-1.5 rounded-xl bg-[var(--secondary)] text-sm font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto px-4 py-3 space-y-3"></div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 pt-2 pb-1.5 border-t border-[var(--border)] bg-[var(--card)]/70 flex gap-1.5 overflow-x-auto shrink-0">
+        <button onclick="prefillChat('Remind me in 2 hours to ')" class="tap shrink-0 px-3 py-1.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 text-xs font-semibold">⏰ Remind in 2h</button>
+        <button onclick="prefillChat('Remind me tomorrow at 9am to ')" class="tap shrink-0 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold">📅 Tomorrow 9am</button>
+        <button onclick="prefillChat('Add to checklist: ')" class="tap shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">✅ Checklist</button>
+        <button onclick="prefillChat('Note: ')" class="tap shrink-0 px-3 py-1.5 rounded-full bg-violet-500/10 text-violet-700 dark:text-violet-300 text-xs font-semibold">💌 Note</button>
+        <button onclick="sendQuickChat('What is due today?')" class="tap shrink-0 px-3 py-1.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs font-semibold">📊 Status</button>
+      </div>
+
+      <!-- Voice Status + Chat Composer -->
+      <div class="bg-[var(--card)] px-3 pt-1.5 space-y-2 shrink-0" style="padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));">
+        <div id="voice-status-chat-input" class="hidden text-xs rounded-xl px-3 py-2 bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300"></div>
+        <div class="flex items-end gap-2">
+          <button
+            type="button"
+            id="voice-btn-chat-input"
+            onclick="toggleVoiceMemo('chat-input')"
+            title="Voice Memo"
+            class="tap inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-2xl bg-[var(--secondary)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] shrink-0"
+          >
+            <span>🎙️</span>
+          </button>
+          <textarea
+            id="chat-input"
+            rows="1"
+            oninput="autoGrowTextarea(this)"
+            onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }"
+            placeholder="Type or speak to add or remind..."
+            class="flex-1 min-w-0 min-h-[44px] max-h-[140px] text-base leading-snug px-3.5 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] resize-none overflow-y-auto focus:outline-none focus:ring-2 focus:ring-rose-400/50"
+          ></textarea>
+          <button
+            type="button"
+            onclick="sendChat()"
+            class="tap px-4 py-2.5 rounded-2xl bg-rose-500 text-white text-sm font-bold shrink-0"
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = 'jessica_postpartum_hub_v1';
@@ -406,11 +504,21 @@
       const defaults = {
         phase: 'w12', halt: [], haltLogs: [], walks: [false, false, false, false],
         care: { '💊 Meds': false, '💧 Water': false, '🌾 Fiber': false, '✨ Kegels': false, '🫁 Breath': false, '🩹 Incision': false },
-        fiber: {}, doordash: [], checked: {}, notes: DEFAULT_NOTES
+        fiber: {}, doordash: [], checked: {}, notes: DEFAULT_NOTES,
+        reminders: [], customChecklist: [], chatHistory: []
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...defaults, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaults,
+            ...parsed,
+            reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
+            customChecklist: Array.isArray(parsed.customChecklist) ? parsed.customChecklist : [],
+            chatHistory: Array.isArray(parsed.chatHistory) ? parsed.chatHistory : []
+          };
+        }
       } catch (e) {}
       return defaults;
     }
@@ -424,6 +532,10 @@
     function autoGrowTextarea(el) {
       if (!el) return;
       el.style.height = 'auto';
+      if (el.id === 'chat-input') {
+        el.style.height = Math.min(140, Math.max(44, el.scrollHeight)) + 'px';
+        return;
+      }
       const minH = el.id === 'notes-tab-input' ? 140 : 88;
       el.style.height = Math.max(minH, el.scrollHeight) + 'px';
     }
@@ -607,9 +719,30 @@
     function toggleSection(si) { openSection = openSection === si ? -1 : si; renderChecklist(); }
     function toggleCheck(key) { state.checked[key] = !state.checked[key]; saveState(); renderChecklist(); updateChecklistBadge(); }
 
+    function deleteCustomChecklistItem(id) {
+      state.customChecklist = state.customChecklist.filter(c => c.id !== id);
+      delete state.checked[id];
+      saveState();
+      renderChecklist();
+      updateChecklistBadge();
+    }
+
+    function getSectionChecklistItems(si) {
+      const builtIn = CHECKLIST_DATA[si].items.map((item, ii) => ({ item, key: `${si}-${ii}`, custom: false }));
+      const custom = state.customChecklist
+        .filter(c => c.sectionIndex === si)
+        .map(c => ({ item: c.text, key: c.id, custom: true }));
+      return builtIn.concat(custom);
+    }
+
     function updateChecklistBadge() {
       let total = 0, done = 0;
-      CHECKLIST_DATA.forEach((sec, si) => sec.items.forEach((_, ii) => { total++; if (state.checked[`${si}-${ii}`]) done++; }));
+      CHECKLIST_DATA.forEach((_, si) => {
+        getSectionChecklistItems(si).forEach(({ key }) => {
+          total++;
+          if (state.checked[key]) done++;
+        });
+      });
       document.getElementById('checklist-badge').textContent = `${done}/${total}`;
       const pct = total ? Math.round((done / total) * 100) : 0;
       const bar = document.getElementById('checklist-bar');
@@ -621,23 +754,27 @@
     function renderChecklist() {
       const q = (document.getElementById('checklist-search')?.value || '').toLowerCase();
       document.getElementById('checklist-container').innerHTML = CHECKLIST_DATA.map((sec, si) => {
-        const filtered = sec.items.map((item, ii) => ({ item, key: `${si}-${ii}` })).filter(x => !q || x.item.toLowerCase().includes(q));
+        const allItems = getSectionChecklistItems(si);
+        const filtered = allItems.filter(x => !q || x.item.toLowerCase().includes(q));
         if (!filtered.length) return '';
-        const secDone = sec.items.filter((_, ii) => state.checked[`${si}-${ii}`]).length;
+        const secDone = allItems.filter(x => state.checked[x.key]).length;
         const isOpen = q ? true : openSection === si;
         return `
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden">
             <button onclick="toggleSection(${si})" class="w-full p-4 flex items-center justify-between text-left gap-2">
               <span class="text-base font-bold">${sec.section}</span>
-              <span class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-${sec.color}-500/15 text-${sec.color}-600 dark:text-${sec.color}-300 shrink-0">${secDone}/${sec.items.length}</span>
+              <span class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-${sec.color}-500/15 text-${sec.color}-600 dark:text-${sec.color}-300 shrink-0">${secDone}/${allItems.length}</span>
             </button>
-            ${isOpen ? `<div class="px-4 pb-4 space-y-2">${filtered.map(({ item, key }) => {
+            ${isOpen ? `<div class="px-4 pb-4 space-y-2">${filtered.map(({ item, key, custom }) => {
               const isDone = !!state.checked[key];
               return `
-                <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-[var(--border)] cursor-pointer ${isDone ? 'opacity-55 bg-[var(--secondary)]' : ''}">
-                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${key}')" class="w-4 h-4 mt-1 accent-emerald-500 shrink-0" />
-                  <span class="text-sm leading-snug ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${item}</span>
-                </label>
+                <div class="flex items-start gap-2.5 p-2.5 rounded-2xl border border-[var(--border)] ${isDone ? 'opacity-55 bg-[var(--secondary)]' : ''}">
+                  <label class="flex-1 min-w-0 flex items-start gap-3 cursor-pointer">
+                    <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${key}')" class="w-4 h-4 mt-1 accent-emerald-500 shrink-0" />
+                    <span class="text-sm leading-snug break-words ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${custom ? escapeHtml(item) : item}</span>
+                  </label>
+                  ${custom ? `<button onclick="deleteCustomChecklistItem('${key}')" title="Remove item" class="text-[var(--muted-foreground)] px-1 text-sm shrink-0">✕</button>` : ''}
+                </div>
               `;
             }).join('')}</div>` : ''}
           </div>
@@ -752,6 +889,11 @@
     function resetVoiceButton(inputId) {
       const btn = document.getElementById('voice-btn-' + inputId);
       if (!btn) return;
+      if (inputId === 'chat-input') {
+        btn.className = 'tap inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-2xl bg-[var(--secondary)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] shrink-0';
+        btn.innerHTML = '<span>🎙️</span>';
+        return;
+      }
       const defaultBg = inputId === 'quick-note-input' ? 'bg-[var(--card)]' : 'bg-[var(--secondary)]';
       btn.className = `tap inline-flex items-center gap-1.5 ${inputId === 'notes-tab-input' ? 'px-4' : 'px-3.5'} py-2.5 rounded-xl ${defaultBg} border border-[var(--border)] text-sm font-semibold text-[var(--foreground)]`;
       btn.innerHTML = '<span>🎙️</span><span>Voice Memo</span>';
@@ -760,6 +902,11 @@
     function renderRecordingButton(inputId) {
       const btn = document.getElementById('voice-btn-' + inputId);
       if (!btn) return;
+      if (inputId === 'chat-input') {
+        btn.className = 'tap inline-flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-rose-600 text-white border border-rose-600 text-xs font-bold shadow-sm shrink-0';
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span><span>${formatVoiceTime(voiceSeconds)}</span>`;
+        return;
+      }
       btn.className = `tap inline-flex items-center gap-2 ${inputId === 'notes-tab-input' ? 'px-4' : 'px-3.5'} py-2.5 rounded-xl bg-rose-600 text-white border border-rose-600 text-sm font-semibold shadow-sm`;
       btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span><span>Stop (${formatVoiceTime(voiceSeconds)})</span>`;
     }
@@ -918,14 +1065,695 @@
 
     function delPin() { pinEntry = pinEntry.slice(0, -1); updatePinDots(); }
     function clearPin() { pinEntry = ''; document.getElementById('pin-error').classList.add('hidden'); updatePinDots(); }
-    function lockApp() { if (voiceTargetId) stopVoiceMemo(); sessionStorage.removeItem('pp_hub_unlocked'); pinEntry = ''; updatePinDots(); document.getElementById('pin-lock').classList.remove('hidden'); }
+    function lockApp() {
+      if (voiceTargetId) stopVoiceMemo();
+      closeChat();
+      sessionStorage.removeItem('pp_hub_unlocked');
+      pinEntry = '';
+      updatePinDots();
+      document.getElementById('pin-lock').classList.remove('hidden');
+    }
+
+    // ==================== REMINDERS ENGINE ====================
+    function formatDueLabel(ts) {
+      if (!ts) return 'Anytime';
+      const d = new Date(ts);
+      const now = new Date();
+      const diffMs = ts - now.getTime();
+      const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const sameDay = d.toDateString() === now.toDateString();
+      const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+      const isTomorrow = d.toDateString() === tomorrow.toDateString();
+      const dayPrefix = sameDay ? 'Today' : (isTomorrow ? 'Tomorrow' : d.toLocaleDateString([], { month: 'short', day: 'numeric' }));
+      if (diffMs <= 0) return `Due now • ${dayPrefix} ${timeStr}`;
+      const diffMin = Math.round(diffMs / 60000);
+      if (diffMin < 60) return `In ${diffMin}m (${timeStr})`;
+      return `${dayPrefix} at ${timeStr}`;
+    }
+
+    function addReminder(text, dueAt) {
+      const item = {
+        id: 'r_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        text: text.trim(),
+        dueAt: dueAt || null,
+        done: false,
+        notified: false,
+        createdAt: Date.now()
+      };
+      state.reminders.unshift(item);
+      saveState();
+      renderReminders();
+      checkDueReminders();
+      return item;
+    }
+
+    function toggleReminderDone(id) {
+      const r = state.reminders.find(x => x.id === id);
+      if (!r) return;
+      r.done = !r.done;
+      if (r.done) r.notified = true;
+      saveState();
+      renderReminders();
+      checkDueReminders();
+    }
+
+    function snoozeReminder(id, mins) {
+      const r = state.reminders.find(x => x.id === id);
+      if (!r) return;
+      r.dueAt = Date.now() + mins * 60000;
+      r.done = false;
+      r.notified = false;
+      saveState();
+      renderReminders();
+      checkDueReminders();
+    }
+
+    function deleteReminder(id) {
+      state.reminders = state.reminders.filter(x => x.id !== id);
+      saveState();
+      renderReminders();
+      checkDueReminders();
+    }
+
+    function downloadReminderICS(id) {
+      const r = state.reminders.find(x => x.id === id);
+      if (!r) return;
+      const start = new Date(r.dueAt || (Date.now() + 30 * 60000));
+      const end = new Date(start.getTime() + 15 * 60000);
+      const fmt = (dt) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+      const summary = r.text.replace(/[\r\n,;\\]/g, ' ');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Postpartum Hub//Reminder//EN',
+        'BEGIN:VEVENT',
+        `UID:${r.id}@postpartum-hub`,
+        `DTSTAMP:${fmt(new Date())}`,
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        `SUMMARY:${summary}`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${summary}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'postpartum-reminder.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function enableBrowserNotifications() {
+      if (!('Notification' in window)) return;
+      Notification.requestPermission().then(() => renderReminders());
+    }
+
+    function renderReminders() {
+      const listEl = document.getElementById('reminders-list');
+      const subEl = document.getElementById('reminders-subtitle');
+      const notifBtn = document.getElementById('notif-enable-btn');
+      const fabBadge = document.getElementById('chat-fab-badge');
+      if (!listEl) return;
+
+      if (notifBtn && 'Notification' in window && Notification.permission === 'default') {
+        notifBtn.classList.remove('hidden');
+      } else if (notifBtn) {
+        notifBtn.classList.add('hidden');
+      }
+
+      const active = state.reminders.filter(r => !r.done);
+      const completed = state.reminders.filter(r => r.done).slice(0, 3);
+      active.sort((a, b) => {
+        if (a.dueAt && b.dueAt) return a.dueAt - b.dueAt;
+        if (a.dueAt) return -1;
+        if (b.dueAt) return 1;
+        return b.createdAt - a.createdAt;
+      });
+
+      const dueCount = active.filter(r => r.dueAt && r.dueAt <= Date.now()).length;
+      if (fabBadge) {
+        if (dueCount > 0) {
+          fabBadge.textContent = dueCount;
+          fabBadge.classList.remove('hidden');
+        } else {
+          fabBadge.classList.add('hidden');
+        }
+      }
+
+      if (subEl) {
+        subEl.textContent = active.length
+          ? `${active.length} active${dueCount ? ` • ${dueCount} due now` : ''}`
+          : 'Tap + Add or Chat to set a reminder';
+      }
+
+      if (!active.length && !completed.length) {
+        listEl.innerHTML = `<div class="text-sm text-[var(--muted-foreground)] rounded-2xl bg-[var(--secondary)] px-3.5 py-2.5">No reminders yet — try saying <b>"Remind me in 2 hours to take meds"</b> in Chat.</div>`;
+        return;
+      }
+
+      const nowTs = Date.now();
+      const rows = active.concat(completed).map(r => {
+        const isDue = !r.done && r.dueAt && r.dueAt <= nowTs;
+        return `
+          <div class="rounded-2xl border p-3 space-y-2 ${r.done ? 'opacity-55 bg-[var(--secondary)] border-[var(--border)]' : (isDue ? 'border-rose-500 bg-rose-500/10' : 'border-[var(--border)] bg-[var(--background)]')}">
+            <div class="flex items-start justify-between gap-2">
+              <label class="flex-1 min-w-0 flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleReminderDone('${r.id}')" class="w-4 h-4 mt-1 accent-emerald-500 shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold leading-snug break-words ${r.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(r.text)}</div>
+                  <div class="text-xs mt-0.5 ${isDue ? 'font-bold text-rose-600 dark:text-rose-300' : 'text-[var(--muted-foreground)]'}">${r.done ? 'Done' : formatDueLabel(r.dueAt)}</div>
+                </div>
+              </label>
+              <button onclick="deleteReminder('${r.id}')" title="Delete" class="text-[var(--muted-foreground)] px-1 text-sm shrink-0">✕</button>
+            </div>
+            ${!r.done ? `
+              <div class="flex flex-wrap gap-1.5 pl-6">
+                ${r.dueAt ? `<button onclick="snoozeReminder('${r.id}', 15)" class="tap text-xs px-2.5 py-1 rounded-xl bg-[var(--secondary)] font-semibold">+15m</button>` : ''}
+                ${r.dueAt ? `<button onclick="snoozeReminder('${r.id}', 60)" class="tap text-xs px-2.5 py-1 rounded-xl bg-[var(--secondary)] font-semibold">+1h</button>` : ''}
+                <button onclick="downloadReminderICS('${r.id}')" class="tap text-xs px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold">📅 Add to Calendar</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      listEl.innerHTML = rows;
+    }
+
+    function checkDueReminders() {
+      const nowTs = Date.now();
+      const due = state.reminders.filter(r => !r.done && r.dueAt && r.dueAt <= nowTs);
+      let changed = false;
+      due.forEach(r => {
+        if (!r.notified) {
+          r.notified = true;
+          changed = true;
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try { new Notification('Postpartum Hub Reminder', { body: r.text }); } catch (e) {}
+          }
+        }
+      });
+      if (changed) saveState();
+
+      const banner = document.getElementById('due-reminder-banner');
+      const content = document.getElementById('due-reminder-content');
+      if (!banner || !content) return;
+      if (!due.length) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      content.innerHTML = due.slice(0, 2).map(r => `
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="min-w-0 text-sm font-semibold leading-snug">⏰ ${escapeHtml(r.text)}</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="snoozeReminder('${r.id}', 15)" class="tap px-2.5 py-1 rounded-xl bg-white/20 text-white text-xs font-bold">+15m</button>
+            <button onclick="toggleReminderDone('${r.id}')" class="tap px-2.5 py-1 rounded-xl bg-white text-rose-600 text-xs font-bold">Done ✓</button>
+          </div>
+        </div>
+      `).join('');
+      renderReminders();
+    }
+
+    // ==================== HUB ASSISTANT CHAT ====================
+    function openChat(prefill) {
+      const drawer = document.getElementById('chat-drawer');
+      if (!drawer) return;
+      drawer.classList.remove('hidden');
+      renderChat();
+      const inp = document.getElementById('chat-input');
+      if (inp) {
+        if (typeof prefill === 'string') {
+          inp.value = prefill;
+          autoGrowTextarea(inp);
+        }
+        setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function closeChat() {
+      if (voiceTargetId === 'chat-input') stopVoiceMemo();
+      const drawer = document.getElementById('chat-drawer');
+      if (drawer) drawer.classList.add('hidden');
+    }
+
+    function clearChat() {
+      state.chatHistory = [];
+      saveState();
+      renderChat();
+    }
+
+    function prefillChat(text) {
+      const inp = document.getElementById('chat-input');
+      if (!inp) return;
+      inp.value = text;
+      autoGrowTextarea(inp);
+      inp.focus();
+    }
+
+    function sendQuickChat(text) {
+      const inp = document.getElementById('chat-input');
+      if (inp) inp.value = text;
+      sendChat();
+    }
+
+    function pushChatMessage(role, text, meta) {
+      const msg = {
+        id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        role,
+        text,
+        meta: meta || null,
+        time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      };
+      state.chatHistory.push(msg);
+      if (state.chatHistory.length > 40) state.chatHistory = state.chatHistory.slice(-40);
+      saveState();
+      renderChat();
+      return msg;
+    }
+
+    function parseReminderTime(input) {
+      let text = input.trim();
+      let dueAt = null;
+      const now = new Date();
+
+      // 1) Relative: "in 1 hour 30 minutes", "in 2 hours", "in 45 min", "in 1.5 hrs", "in 2 days"
+      const relCombined = text.match(/\bin\s+(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*(?:and\s*)?(\d+)\s*(?:minutes?|mins?|m)\b/i);
+      const relSingle = !relCombined && text.match(/\bin\s+(\d+(?:\.\d+)?)\s*(?:minutes?|mins?|m|hours?|hrs?|h|days?|d)\b/i);
+
+      if (relCombined) {
+        const hrs = parseFloat(relCombined[1]);
+        const mins = parseInt(relCombined[2], 10);
+        dueAt = now.getTime() + Math.round((hrs * 60 + mins) * 60000);
+        text = text.replace(relCombined[0], ' ');
+      } else if (relSingle) {
+        const val = parseFloat(relSingle[1]);
+        const unit = relSingle[0].toLowerCase();
+        let ms = 0;
+        if (/day|\bd\b/.test(unit)) ms = val * 86400000;
+        else if (/hour|hr|\bh\b/.test(unit)) ms = val * 3600000;
+        else ms = val * 60000;
+        dueAt = now.getTime() + Math.round(ms);
+        text = text.replace(relSingle[0], ' ');
+      } else {
+        // 2) Clock time: "tomorrow at 9am", "at 4:30 pm", "tonight at 8", "today at 17:00"
+        const hasTomorrow = /\btomorrow\b/i.test(text);
+        const hasTonight = /\btonight\b/i.test(text);
+        const hasToday = /\btoday\b/i.test(text);
+        const clockMatch = text.match(/\b(?:at|by)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i);
+
+        if (clockMatch) {
+          let h = parseInt(clockMatch[1], 10);
+          const m = clockMatch[2] ? parseInt(clockMatch[2], 10) : 0;
+          const ap = clockMatch[3] ? clockMatch[3].toLowerCase() : null;
+          if (ap === 'pm' && h < 12) h += 12;
+          else if (ap === 'am' && h === 12) h = 0;
+          else if (!ap && hasTonight && h < 12) h += 12;
+
+          const target = new Date(now);
+          target.setHours(h, m, 0, 0);
+          if (hasTomorrow) target.setDate(target.getDate() + 1);
+          else if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+          dueAt = target.getTime();
+          text = text.replace(clockMatch[0], ' ');
+          if (hasTomorrow) text = text.replace(/\btomorrow\b/i, ' ');
+          if (hasTonight) text = text.replace(/\btonight\b/i, ' ');
+          if (hasToday) text = text.replace(/\btoday\b/i, ' ');
+        } else if (hasTomorrow) {
+          const target = new Date(now);
+          target.setDate(target.getDate() + 1);
+          if (/\bafternoon\b/i.test(text)) { target.setHours(14, 0, 0, 0); text = text.replace(/\bafternoon\b/i, ' '); }
+          else if (/\bevening|night\b/i.test(text)) { target.setHours(18, 0, 0, 0); text = text.replace(/\b(?:evening|night)\b/i, ' '); }
+          else { target.setHours(9, 0, 0, 0); text = text.replace(/\bmorning\b/i, ' '); }
+          dueAt = target.getTime();
+          text = text.replace(/\btomorrow\b/i, ' ');
+        } else if (hasTonight) {
+          const target = new Date(now);
+          target.setHours(20, 0, 0, 0);
+          if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+          dueAt = target.getTime();
+          text = text.replace(/\btonight\b/i, ' ');
+        }
+      }
+
+      // Clean prefix & stray punctuation
+      text = text
+        .replace(/^(?:please\s+)?(?:remind\s+me|set\s+a?\s*reminder(?:\s+for)?|reminder|don'?t\s+forget|set\s+a?\s*timer(?:\s+for)?)\s*/i, '')
+        .replace(/^(?:to|that|:|-)\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .replace(/^[\s,:-]+|[\s,:-]+$/g, '')
+        .trim();
+
+      return { taskText: text || input.trim(), dueAt };
+    }
+
+    function detectChecklistSection(raw) {
+      const s = raw.toLowerCase();
+      if (/to\s+(?:my\s+|the\s+)?hospital\s*bag/.test(s)) return 2;
+      if (/to\s+(?:my\s+|the\s+)?feeding/.test(s)) return 1;
+      if (/to\s+(?:my\s+|the\s+)?pre-?op/.test(s)) return 0;
+      if (/to\s+(?:my\s+|the\s+)?(?:baby|partner|big sis)/.test(s)) return 3;
+      if (/to\s+(?:my\s+|the\s+)?(?:home|to-?dos?)/.test(s)) return 4;
+      if (/pre-?op|npo|hibiclens|pediatrician|insurance/.test(s)) return 0;
+      if (/feed|milk|formula|bottle|pump|nipple|nursing|sports bra|cabbage|sudafed|peppermint/.test(s)) return 1;
+      if (/hospital bag|pack |pajama|robe|slipper|charger|toiletr|peri bottle|underwear|loungewear/.test(s)) return 2;
+      if (/baby|partner|big sis|advent|car seat|sleeper|diaper|wipe/.test(s)) return 3;
+      return 4;
+    }
+
+    function addCustomChecklistItem(text, sectionIndex) {
+      const item = {
+        id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        sectionIndex: typeof sectionIndex === 'number' ? sectionIndex : 4,
+        text: text.trim()
+      };
+      state.customChecklist.push(item);
+      saveState();
+      renderChecklist();
+      updateChecklistBadge();
+      return item;
+    }
+
+    function handleChatCommand(raw) {
+      const text = raw.trim();
+      const lower = text.toLowerCase();
+
+      // 1) Status / Summary / Help
+      if (/^(?:help|\?|what can you do)$/i.test(lower)) {
+        pushChatMessage('assistant',
+          'You can type or use 🎙️ Voice Memo for anything:\n• "Remind me in 2 hours to take meds"\n• "Remind me tomorrow at 9am to call pediatrician"\n• "Add nipple cream to hospital bag"\n• "Note: feeling stronger today"\n• "DoorDash Delica salmon bowl"\n• "Did a walk", "Took meds", "Ate oats", or "Feeling tired"\n• "What\'s due today?"');
+        return;
+      }
+
+      if (/\b(?:what'?s due|what is due|show reminders|my reminders|status|summary|what shift)\b/i.test(lower)) {
+        const idx = getCurrentShiftIndex();
+        const s = SHIFTS[idx];
+        const activeRem = state.reminders.filter(r => !r.done);
+        const walksDone = state.walks.filter(Boolean).length;
+        let fiberTotal = 0;
+        FIBER_ITEMS.forEach(f => { if (state.fiber[f.key]) fiberTotal += f.grams; });
+        const remLines = activeRem.length
+          ? activeRem.slice(0, 4).map(r => `• ${r.text} (${formatDueLabel(r.dueAt)})`).join('\n')
+          : '• No active reminders';
+        pushChatMessage('assistant',
+          `🕒 Shift: ${s.title} (${s.label})\nYou: ${s.you}\n\n⏰ Reminders (${activeRem.length}):\n${remLines}\n\n🚶 Walks: ${walksDone}/4  •  🌾 Fiber: ${fiberTotal}g / 25g`);
+        return;
+      }
+
+      // 2) Reminders (explicit keyword OR time expression)
+      const hasReminderVerb = /^(?:please\s+)?(?:remind\s+me|set\s+a?\s*reminder|reminder\b|don'?t\s+forget|set\s+a?\s*timer)/i.test(lower);
+      const hasTimeExpr = /\b(?:in\s+\d+(?:\.\d+)?\s*(?:min|minute|minutes|mins|m|hr|hrs|hour|hours|h|day|days)|tomorrow\b|tonight\b|(?:at|by)\s+\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i.test(lower);
+      if (hasReminderVerb || (hasTimeExpr && !/^(?:note|checklist|add\s+to\s+checklist|doordash)/i.test(lower))) {
+        const { taskText, dueAt } = parseReminderTime(text);
+        const rem = addReminder(taskText, dueAt);
+        pushChatMessage('assistant',
+          `⏰ Reminder saved: "${rem.text}"\n${formatDueLabel(rem.dueAt)}`,
+          { kind: 'reminder', itemId: rem.id });
+        return;
+      }
+
+      // 3) Notes to Myself
+      const noteMatch = text.match(/^(?:please\s+)?(?:note\s+to\s+myself|add\s+a?\s*note|save\s+a?\s*note|note|journal|write\s+down|remember\s+that)[:\s-]+(.+)$/i);
+      if (noteMatch) {
+        const noteText = noteMatch[1].trim();
+        const date = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+        const n = { id: 'n_' + Date.now(), date, text: noteText };
+        state.notes.unshift(n);
+        saveState();
+        renderNotes();
+        pushChatMessage('assistant', `💌 Saved to Notes to Myself:\n"${noteText}"`, { kind: 'note', itemId: n.id });
+        return;
+      }
+
+      // 4) DoorDash / Meal Order
+      const ddMatch = text.match(/^(?:please\s+)?(?:log\s+)?(?:doordash|door\s*dash|ordered|order\s+from|delivery)[:\s-]+(.+)$/i);
+      if (ddMatch) {
+        const item = ddMatch[1].trim();
+        const date = new Date().toISOString().slice(0, 10);
+        const d = { id: 'd_' + Date.now(), date, item };
+        state.doordash.unshift(d);
+        saveState();
+        renderDoorDash();
+        pushChatMessage('assistant', `🛵 Logged DoorDash order: "${item}" (${date})`, { kind: 'doordash', itemId: d.id });
+        return;
+      }
+
+      // 5) Checklist additions
+      const chkToMatch = text.match(/^(?:please\s+)?add\s+(.+?)\s+to\s+(?:my\s+|the\s+)?(checklist|hospital\s*bag|feeding|pre-?op|baby|partner|home|to-?dos?)\s*$/i);
+      const chkPrefixMatch = !chkToMatch && text.match(/^(?:please\s+)?(?:add\s+to\s+(?:my\s+)?checklist|checklist|to-?do|add|buy|pack|bring|return|pick\s+up)[:\s-]+(.+)$/i);
+      if (chkToMatch || chkPrefixMatch) {
+        let itemText = chkToMatch ? chkToMatch[1].trim() : chkPrefixMatch[1].trim();
+        // Preserve action verb when user wrote "buy X" / "pack X" / "return X" / "bring X" / "pick up X"
+        const keepVerb = text.match(/^(?:please\s+)?(buy|pack|bring|return|pick\s+up)\s+(.+)$/i);
+        if (keepVerb && !chkToMatch) {
+          itemText = keepVerb[1].charAt(0).toUpperCase() + keepVerb[1].slice(1) + ' ' + keepVerb[2].trim();
+        }
+        const secIdx = detectChecklistSection(text);
+        const created = addCustomChecklistItem(itemText, secIdx);
+        pushChatMessage('assistant',
+          `✅ Added to ${CHECKLIST_DATA[secIdx].section}:\n"${created.text}"`,
+          { kind: 'checklist', itemId: created.id, sectionIndex: secIdx });
+        return;
+      }
+
+      // 6) Quick Daily Tracking (walks, daily care, fiber, HALT)
+      if (/\b(?:walk|walked|stroll)\b/i.test(lower) && !/\bremind\b/i.test(lower)) {
+        const nextIdx = state.walks.findIndex(w => !w);
+        if (nextIdx >= 0) {
+          state.walks[nextIdx] = true;
+          saveState();
+          renderDaily();
+          pushChatMessage('assistant', `🚶 Logged Walk #${nextIdx + 1}! (${state.walks.filter(Boolean).length}/4 done today — great job moving gently.)`);
+        } else {
+          pushChatMessage('assistant', `🚶 All 4/4 walks are already checked off today! Amazing work.`);
+        }
+        return;
+      }
+
+      const careMap = [
+        [/\b(?:meds?|ibuprofen|tylenol|motrin|pain\s*med|pill)\b/i, '💊 Meds'],
+        [/\b(?:water|hydrat|drank)\b/i, '💧 Water'],
+        [/\b(?:kegel|pelvic)\b/i, '✨ Kegels'],
+        [/\b(?:breath|breathe|breathing)\b/i, '🫁 Breath'],
+        [/\b(?:incision|scar)\b/i, '🩹 Incision']
+      ];
+      for (const [re, key] of careMap) {
+        if (re.test(lower)) {
+          state.care[key] = true;
+          saveState();
+          renderDaily();
+          pushChatMessage('assistant', `✅ Checked off ${key} in Daily Recovery!`);
+          return;
+        }
+      }
+
+      const fiberMap = [
+        [/\b(?:oats?|oatmeal|wheat|cereal)\b/i, 'oats'],
+        [/\b(?:veggie|veggies|vegetable|miso|salad|broccoli)\b/i, 'veggies'],
+        [/\b(?:fruit|berries|berry|apple|pear)\b/i, 'fruit'],
+        [/\b(?:nuts?|chia|almond|seed)\b/i, 'nuts'],
+        [/\b(?:prune)\b/i, 'prune'],
+        [/\b(?:softener|colace|miralax|fiber)\b/i, 'softener']
+      ];
+      for (const [re, fKey] of fiberMap) {
+        if (re.test(lower)) {
+          state.fiber[fKey] = true;
+          state.care['🌾 Fiber'] = true;
+          saveState();
+          renderFiber();
+          renderDaily();
+          let total = 0;
+          FIBER_ITEMS.forEach(f => { if (state.fiber[f.key]) total += f.grams; });
+          const label = FIBER_ITEMS.find(f => f.key === fKey)?.label || 'Fiber';
+          pushChatMessage('assistant', `🌾 Checked off ${label}! Today's fiber is now ${total}g / 25g.`);
+          return;
+        }
+      }
+
+      const haltMatches = [];
+      if (/\b(?:hungry|starving)\b/i.test(lower)) haltMatches.push('Hungry');
+      if (/\b(?:angry|frustrated|overwhelmed|annoyed|mad)\b/i.test(lower)) haltMatches.push('Angry');
+      if (/\b(?:lonely|isolated|alone|sad)\b/i.test(lower)) haltMatches.push('Lonely');
+      if (/\b(?:tired|exhausted|sleepy|drained)\b/i.test(lower)) haltMatches.push('Tired');
+      if (haltMatches.length) {
+        state.halt = [...new Set([...state.halt, ...haltMatches])];
+        const now = new Date();
+        const stamp = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        state.haltLogs.unshift({ id: 'h_' + Date.now(), stamp, items: haltMatches.join(', ') });
+        if (state.haltLogs.length > 15) state.haltLogs.pop();
+        saveState();
+        renderHalt();
+        renderHaltLogs();
+        const tips = haltMatches.map(h => `• ${h}: ${HALT_TIPS[h]}`).join('\n');
+        pushChatMessage('assistant', `💜 Logged HALT (${haltMatches.join(', ')}).\n${tips}`);
+        return;
+      }
+
+      // 7) Freeform Fallback -> 1-tap routing buttons so nothing is ever lost
+      pushChatMessage('assistant',
+        `Got it: "${text}"\nWhere should I save this?`,
+        { kind: 'route', rawText: text });
+    }
+
+    function sendChat() {
+      if (voiceTargetId === 'chat-input') stopVoiceMemo();
+      const inp = document.getElementById('chat-input');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      autoGrowTextarea(inp);
+      setVoiceStatus('chat-input', '');
+      pushChatMessage('user', val);
+      handleChatCommand(val);
+    }
+
+    function routeFreeformMessage(msgId, target) {
+      const msg = state.chatHistory.find(m => m.id === msgId);
+      if (!msg || !msg.meta || !msg.meta.rawText) return;
+      const rawText = msg.meta.rawText;
+      if (target === 'reminder') {
+        const rem = addReminder(rawText, null);
+        msg.text = `⏰ Saved as Reminder: "${rem.text}"`;
+        msg.meta = { kind: 'reminder', itemId: rem.id };
+      } else if (target === 'checklist') {
+        const secIdx = detectChecklistSection(rawText);
+        const created = addCustomChecklistItem(rawText, secIdx);
+        msg.text = `✅ Added to ${CHECKLIST_DATA[secIdx].section}: "${created.text}"`;
+        msg.meta = { kind: 'checklist', itemId: created.id, sectionIndex: secIdx };
+      } else if (target === 'note') {
+        const date = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+        const n = { id: 'n_' + Date.now(), date, text: rawText };
+        state.notes.unshift(n);
+        saveState();
+        renderNotes();
+        msg.text = `💌 Saved to Notes to Myself: "${rawText}"`;
+        msg.meta = { kind: 'note', itemId: n.id };
+      }
+      saveState();
+      renderChat();
+    }
+
+    function undoChatAction(msgId) {
+      const msg = state.chatHistory.find(m => m.id === msgId);
+      if (!msg || !msg.meta) return;
+      const { kind, itemId } = msg.meta;
+      if (kind === 'reminder') deleteReminder(itemId);
+      else if (kind === 'checklist') deleteCustomChecklistItem(itemId);
+      else if (kind === 'note') deleteNote(itemId);
+      else if (kind === 'doordash') deleteDoorDash(itemId);
+      msg.text = '↩️ Undone.';
+      msg.meta = null;
+      saveState();
+      renderChat();
+    }
+
+    function jumpFromChat(tab, sectionIndex) {
+      if (tab === 'checklist' && typeof sectionIndex === 'number') openSection = sectionIndex;
+      closeChat();
+      switchTab(tab);
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages');
+      if (!box) return;
+      const welcome = `
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 text-sm leading-relaxed space-y-1.5">
+          <div class="font-bold text-rose-600 dark:text-rose-300">Hi! Tell me what to add or remind you of 🌸</div>
+          <div class="text-[var(--muted-foreground)]">Type or tap <b>🎙️</b> to speak:</div>
+          <ul class="text-xs text-[var(--muted-foreground)] space-y-1 list-disc pl-4">
+            <li><b>"Remind me in 2 hours to take meds"</b></li>
+            <li><b>"Remind me tomorrow at 9am to call pediatrician"</b></li>
+            <li><b>"Add nipple cream to hospital bag"</b></li>
+            <li><b>"Note: felt good after my walk today"</b></li>
+            <li><b>"Did a walk"</b> / <b>"Ate oats"</b> / <b>"DoorDash Delica"</b></li>
+          </ul>
+        </div>
+      `;
+
+      const itemsHtml = state.chatHistory.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-br-md bg-rose-500 text-white px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words">
+                ${escapeHtml(m.text)}
+                <div class="text-[11px] opacity-75 text-right mt-1">${escapeHtml(m.time)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        let actionsHtml = '';
+        if (m.meta) {
+          if (m.meta.kind === 'route') {
+            actionsHtml = `
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button onclick="routeFreeformMessage('${m.id}', 'reminder')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 font-semibold">⏰ Reminder</button>
+                <button onclick="routeFreeformMessage('${m.id}', 'checklist')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">✅ Checklist</button>
+                <button onclick="routeFreeformMessage('${m.id}', 'note')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold">💌 Note</button>
+              </div>
+            `;
+          } else if (m.meta.kind === 'reminder') {
+            actionsHtml = `
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button onclick="downloadReminderICS('${m.meta.itemId}')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold">📅 Add to Calendar</button>
+                <button onclick="jumpFromChat('today')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] font-semibold">View Today</button>
+                <button onclick="undoChatAction('${m.id}')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-[var(--muted-foreground)] font-semibold">Undo</button>
+              </div>
+            `;
+          } else if (m.meta.kind === 'checklist') {
+            actionsHtml = `
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button onclick="jumpFromChat('checklist', ${m.meta.sectionIndex})" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">View Checklist</button>
+                <button onclick="undoChatAction('${m.id}')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-[var(--muted-foreground)] font-semibold">Undo</button>
+              </div>
+            `;
+          } else if (m.meta.kind === 'note') {
+            actionsHtml = `
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button onclick="jumpFromChat('notes')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold">View Notes</button>
+                <button onclick="undoChatAction('${m.id}')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-[var(--muted-foreground)] font-semibold">Undo</button>
+              </div>
+            `;
+          } else if (m.meta.kind === 'doordash') {
+            actionsHtml = `
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button onclick="jumpFromChat('care')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">View Care</button>
+                <button onclick="undoChatAction('${m.id}')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-[var(--muted-foreground)] font-semibold">Undo</button>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[90%] rounded-2xl rounded-bl-md bg-[var(--card)] border border-[var(--border)] px-3.5 py-2.5 text-sm leading-relaxed">
+              <div class="whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>
+              ${actionsHtml}
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-1">${escapeHtml(m.time)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = welcome + itemsHtml;
+      box.scrollTop = box.scrollHeight;
+    }
 
     if (sessionStorage.getItem('pp_hub_unlocked') === '1') {
       document.getElementById('pin-lock').classList.add('hidden');
     }
 
-    renderLiveShift(); renderHalt(); renderHaltLogs(); renderDaily(); renderDoorDash(); renderFiber(); renderRecoveryReminders(); updateChecklistBadge(); switchTab('today');
+    renderLiveShift(); renderReminders(); checkDueReminders(); renderHalt(); renderHaltLogs(); renderDaily(); renderDoorDash(); renderFiber(); renderRecoveryReminders(); updateChecklistBadge(); renderChat(); switchTab('today');
     setInterval(renderLiveShift, 60000);
+    setInterval(checkDueReminders, 15000);
   </script>
 </body>
 </html>
