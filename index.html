@@ -35,40 +35,41 @@
         --link: #fda4af;
       }
     }
-    body { padding-bottom: 88px; }
+    html { font-size: 17px; }
+    body { padding-bottom: 100px; }
     .tap { transition: transform 0.1s ease; }
     .tap:active { transform: scale(0.97); }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <!-- 4-Digit PIN Lock Screen -->
-  <div id="pin-lock" class="fixed inset-0 z-50 bg-[var(--background)] flex items-center justify-center p-6">
+  <div id="pin-lock" class="fixed inset-0 z-50 bg-[var(--background)] flex items-center justify-center p-5">
     <div class="w-full max-w-xs bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 space-y-5 text-center shadow-sm">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-xl">🔒</div>
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-2xl">🔒</div>
       <div>
-        <h2 class="text-base font-bold">Postpartum Hub</h2>
-        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Enter 4-digit passcode</p>
+        <h2 class="text-lg font-bold">Postpartum Hub</h2>
+        <p class="text-sm text-[var(--muted-foreground)] mt-0.5">Enter 4-digit passcode</p>
       </div>
-      <div class="flex justify-center gap-3" id="pin-dots">
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400"></span>
+      <div class="flex justify-center gap-3.5" id="pin-dots">
+        <span class="w-4 h-4 rounded-full border-2 border-rose-400"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-rose-400"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-rose-400"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-rose-400"></span>
       </div>
-      <p id="pin-error" class="text-xs text-rose-500 font-medium hidden">Incorrect passcode. Try again.</p>
-      <div class="grid grid-cols-3 gap-2.5 text-sm font-bold">
-        <button onclick="pressPin('1')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">1</button>
-        <button onclick="pressPin('2')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">2</button>
-        <button onclick="pressPin('3')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">3</button>
-        <button onclick="pressPin('4')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">4</button>
-        <button onclick="pressPin('5')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">5</button>
-        <button onclick="pressPin('6')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">6</button>
-        <button onclick="pressPin('7')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">7</button>
-        <button onclick="pressPin('8')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">8</button>
-        <button onclick="pressPin('9')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">9</button>
-        <button onclick="clearPin()" class="tap py-3 rounded-2xl text-xs text-[var(--muted-foreground)]">Clear</button>
-        <button onclick="pressPin('0')" class="tap py-3 rounded-2xl bg-[var(--secondary)]">0</button>
-        <button onclick="delPin()" class="tap py-3 rounded-2xl text-xs text-[var(--muted-foreground)]">⌫</button>
+      <p id="pin-error" class="text-sm text-rose-500 font-medium hidden">Incorrect passcode. Try again.</p>
+      <div class="grid grid-cols-3 gap-2.5 text-lg font-bold">
+        <button onclick="pressPin('1')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">1</button>
+        <button onclick="pressPin('2')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">2</button>
+        <button onclick="pressPin('3')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">3</button>
+        <button onclick="pressPin('4')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">4</button>
+        <button onclick="pressPin('5')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">5</button>
+        <button onclick="pressPin('6')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">6</button>
+        <button onclick="pressPin('7')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">7</button>
+        <button onclick="pressPin('8')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">8</button>
+        <button onclick="pressPin('9')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">9</button>
+        <button onclick="clearPin()" class="tap py-3.5 rounded-2xl text-sm text-[var(--muted-foreground)]">Clear</button>
+        <button onclick="pressPin('0')" class="tap py-3.5 rounded-2xl bg-[var(--secondary)]">0</button>
+        <button onclick="delPin()" class="tap py-3.5 rounded-2xl text-base text-[var(--muted-foreground)]">⌫</button>
       </div>
     </div>
   </div>
@@ -77,15 +78,15 @@
   <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-4 py-3">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-base shadow-sm shrink-0">🌸</div>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-lg shadow-sm shrink-0">🌸</div>
         <div class="min-w-0">
-          <h1 class="text-sm font-bold tracking-tight truncate">Postpartum Hub</h1>
+          <h1 class="text-base font-bold tracking-tight truncate">Postpartum Hub</h1>
           <p id="header-clock" class="text-xs text-[var(--muted-foreground)] truncate">Loading...</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span id="checklist-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">0/0</span>
-        <button onclick="lockApp()" title="Lock" class="tap px-2 py-1 rounded-xl bg-[var(--secondary)] text-xs">🔒</button>
+        <button onclick="lockApp()" title="Lock" class="tap px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-sm">🔒</button>
       </div>
     </div>
   </header>
@@ -97,7 +98,7 @@
       <div class="rounded-3xl border border-rose-500/25 bg-gradient-to-br from-rose-500/15 via-amber-500/10 to-violet-500/15 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> Live Shift
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span> Live Shift
           </span>
           <div class="inline-flex rounded-xl bg-[var(--card)]/80 border border-[var(--border)] p-0.5 text-xs">
             <button onclick="setPhase('w12')" id="btn-w12" class="px-2.5 py-1 rounded-lg font-semibold transition">Wks 1–2</button>
@@ -111,30 +112,30 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">HALT Check-In</h2>
+            <h2 class="text-base font-bold">HALT Check-In</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Tap what you feel, then log</p>
           </div>
-          <button onclick="logHalt()" class="tap px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-semibold shrink-0">Log HALT</button>
+          <button onclick="logHalt()" class="tap px-3.5 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold shrink-0">Log HALT</button>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
           <button onclick="toggleHalt('Hungry')" data-halt="Hungry" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
-            <span class="text-xl">🍎</span>
-            <div><div class="text-xs font-bold">Hungry</div><div class="text-xs text-[var(--muted-foreground)]">Snack / warm meal</div></div>
+            <span class="text-2xl">🍎</span>
+            <div><div class="text-sm font-bold">Hungry</div><div class="text-xs text-[var(--muted-foreground)]">Snack / warm meal</div></div>
           </button>
           <button onclick="toggleHalt('Angry')" data-halt="Angry" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
-            <span class="text-xl">😮‍💨</span>
-            <div><div class="text-xs font-bold">Frustrated</div><div class="text-xs text-[var(--muted-foreground)]">Hand off &amp; breathe</div></div>
+            <span class="text-2xl">😮‍💨</span>
+            <div><div class="text-sm font-bold">Frustrated</div><div class="text-xs text-[var(--muted-foreground)]">Hand off &amp; breathe</div></div>
           </button>
           <button onclick="toggleHalt('Lonely')" data-halt="Lonely" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
-            <span class="text-xl">💬</span>
-            <div><div class="text-xs font-bold">Lonely</div><div class="text-xs text-[var(--muted-foreground)]">Text / coffee / group</div></div>
+            <span class="text-2xl">💬</span>
+            <div><div class="text-sm font-bold">Lonely</div><div class="text-xs text-[var(--muted-foreground)]">Text / coffee / group</div></div>
           </button>
           <button onclick="toggleHalt('Tired')" data-halt="Tired" class="halt-btn tap border border-[var(--border)] rounded-2xl p-3 text-left transition flex items-center gap-2.5">
-            <span class="text-xl">😴</span>
-            <div><div class="text-xs font-bold">Tired</div><div class="text-xs text-[var(--muted-foreground)]">Tap out &amp; rest</div></div>
+            <span class="text-2xl">😴</span>
+            <div><div class="text-sm font-bold">Tired</div><div class="text-xs text-[var(--muted-foreground)]">Tap out &amp; rest</div></div>
           </button>
         </div>
-        <div id="halt-tip" class="hidden text-xs rounded-2xl bg-violet-500/10 border border-violet-500/20 p-3 space-y-1"></div>
+        <div id="halt-tip" class="hidden text-sm rounded-2xl bg-violet-500/10 border border-violet-500/20 p-3 space-y-1.5"></div>
         <div id="halt-log-list" class="space-y-1.5"></div>
       </div>
 
@@ -142,33 +143,56 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold">Daily Recovery</h2>
+            <h2 class="text-base font-bold">Daily Recovery</h2>
             <p class="text-xs text-[var(--muted-foreground)]">3–4x walks &amp; daily care</p>
           </div>
-          <button onclick="resetDaily()" class="text-xs font-semibold text-rose-500">Reset day</button>
+          <button onclick="resetDaily()" class="text-sm font-semibold text-rose-500">Reset day</button>
         </div>
         <div class="grid grid-cols-4 gap-2" id="walk-buttons"></div>
-        <div class="grid grid-cols-3 gap-2" id="daily-care-buttons"></div>
+        <div class="grid grid-cols-2 gap-2" id="daily-care-buttons"></div>
       </div>
 
       <!-- Affirmation + Quick Note -->
       <div class="rounded-3xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 to-rose-500/10 p-4 space-y-3">
         <div class="flex items-start gap-2.5">
-          <span class="text-lg">💛</span>
-          <p class="text-xs leading-relaxed font-medium">
+          <span class="text-xl">💛</span>
+          <p class="text-sm leading-relaxed font-medium">
             You are amazing. Soreness is temporary—your whole body is healing. Be kind and go slow.
           </p>
         </div>
-        <div class="flex gap-2">
-          <input id="quick-note-input" type="text" placeholder="Quick note to myself..." class="flex-1 min-w-0 text-xs px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
-          <button onclick="addNoteFromInput('quick-note-input')" class="tap px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold shrink-0">Save</button>
+        <div class="space-y-2.5">
+          <textarea
+            id="quick-note-input"
+            rows="3"
+            oninput="autoGrowTextarea(this)"
+            placeholder="Quick note to myself — type or tap Voice Memo..."
+            class="w-full min-h-[88px] text-base leading-relaxed px-3.5 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] resize-none focus:outline-none focus:ring-2 focus:ring-rose-400/50"
+          ></textarea>
+          <div id="voice-status-quick-note-input" class="hidden text-sm rounded-xl px-3 py-2 bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300"></div>
+          <div class="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              id="voice-btn-quick-note-input"
+              onclick="toggleVoiceMemo('quick-note-input')"
+              class="tap inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)]"
+            >
+              <span>🎙️</span><span>Voice Memo</span>
+            </button>
+            <button
+              type="button"
+              onclick="addNoteFromInput('quick-note-input')"
+              class="tap px-4 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold shrink-0"
+            >
+              Save
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: SCHEDULE -->
     <section id="tab-schedule" class="tab-panel hidden space-y-3">
-      <div class="flex rounded-2xl bg-[var(--card)] border border-[var(--border)] p-1 text-xs">
+      <div class="flex rounded-2xl bg-[var(--card)] border border-[var(--border)] p-1 text-sm">
         <button onclick="setScheduleView('shifts')" id="sv-shifts" class="flex-1 py-2 rounded-xl font-semibold transition">10-Hr Shifts</button>
         <button onclick="setScheduleView('grandma')" id="sv-grandma" class="flex-1 py-2 rounded-xl font-semibold transition">Mom Ops</button>
         <button onclick="setScheduleView('pilates')" id="sv-pilates" class="flex-1 py-2 rounded-xl font-semibold transition">Pilates &amp; PT</button>
@@ -179,12 +203,12 @@
     <!-- TAB 3: CHECKLIST -->
     <section id="tab-checklist" class="tab-panel hidden space-y-3">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">Checklist</h2>
-            <p id="checklist-progress-text" class="text-xs text-[var(--muted-foreground)]"></p>
+            <h2 class="text-base font-bold">Checklist</h2>
+            <p id="checklist-progress-text" class="text-sm text-[var(--muted-foreground)]"></p>
           </div>
-          <input id="checklist-search" oninput="renderChecklist()" type="text" placeholder="Search..." class="text-xs px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-36" />
+          <input id="checklist-search" oninput="renderChecklist()" type="text" placeholder="Search..." class="text-base px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-40" />
         </div>
         <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
           <div id="checklist-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
@@ -198,13 +222,13 @@
       <!-- Meal Wish List -->
       <div class="grid grid-cols-2 gap-2.5">
         <div class="rounded-3xl border border-rose-500/25 bg-rose-500/10 p-3.5 space-y-1">
-          <div class="text-lg">🍣</div>
-          <div class="text-xs font-bold">Delica</div>
+          <div class="text-2xl">🍣</div>
+          <div class="text-sm font-bold">Delica</div>
           <div class="text-xs text-[var(--muted-foreground)]">Salmon Bowl</div>
         </div>
         <div class="rounded-3xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 space-y-1">
-          <div class="text-lg">🍵</div>
-          <div class="text-xs font-bold">Fancy Matcha Place</div>
+          <div class="text-2xl">🍵</div>
+          <div class="text-sm font-bold">Fancy Matcha Place</div>
           <div class="text-xs text-[var(--muted-foreground)]">Veggie miso &amp; wholesome dishes</div>
         </div>
       </div>
@@ -213,16 +237,16 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">🌾 Daily Fiber &amp; What to Eat</h2>
+            <h2 class="text-base font-bold">🌾 Daily Fiber &amp; What to Eat</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Tap what you ate today</p>
           </div>
-          <span id="fiber-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">0g / 25g</span>
+          <span id="fiber-badge" class="text-sm font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 shrink-0">0g / 25g</span>
         </div>
         <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
           <div id="fiber-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 0%"></div>
         </div>
         <div class="grid grid-cols-2 gap-2" id="fiber-buttons"></div>
-        <div class="text-xs rounded-2xl bg-[var(--secondary)] p-2.5 text-[var(--muted-foreground)]">
+        <div class="text-sm rounded-2xl bg-[var(--secondary)] p-3 text-[var(--muted-foreground)]">
           <span class="font-semibold text-[var(--foreground)]">Zero-prep backup:</span> Jessie &amp; Laurent, Locale, CookUnity, Milky Oat, freezer soups &amp; bone broth.
         </div>
       </div>
@@ -230,33 +254,33 @@
       <!-- DoorDash Dates Tracker -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold">🛵 DoorDash Dates</h2>
-          <span id="doordash-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">0</span>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="quickDoorDash('Delica — Salmon Bowl')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-semibold">+ Delica Salmon</button>
-          <button onclick="quickDoorDash('Fancy Matcha Place — Veggie Miso')" class="tap text-xs px-2.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold">+ Matcha Miso</button>
+          <h2 class="text-base font-bold">🛵 DoorDash Dates</h2>
+          <span id="doordash-count" class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">0</span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <input id="dd-date" type="date" class="text-xs px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-          <input id="dd-item" type="text" placeholder="Order..." class="flex-1 min-w-0 text-xs px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-          <button onclick="addDoorDash()" class="tap px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold shrink-0">Log</button>
+          <button onclick="quickDoorDash('Delica — Salmon Bowl')" class="tap text-sm px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-semibold">+ Delica Salmon</button>
+          <button onclick="quickDoorDash('Fancy Matcha Place — Veggie Miso')" class="tap text-sm px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold">+ Matcha Miso</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="dd-date" type="date" class="text-base px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          <input id="dd-item" type="text" placeholder="Order..." class="flex-1 min-w-[140px] text-base px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          <button onclick="addDoorDash()" class="tap px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold shrink-0">Log</button>
         </div>
         <div id="doordash-list" class="space-y-1.5"></div>
       </div>
 
       <!-- Watches & Support Pills -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
-        <h2 class="text-sm font-bold">🎬 Cozy Watches &amp; 💬 Support</h2>
-        <div class="flex flex-wrap gap-1.5 text-xs">
-          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">Hope Floats</span>
-          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">Sister Act</span>
-          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">K-Drama</span>
-          <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">AGY Ideas</span>
-          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Jan: Therapist</span>
-          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Maven</span>
-          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">BetterHelp</span>
-          <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Mommy Groups</span>
+        <h2 class="text-base font-bold">🎬 Cozy Watches &amp; 💬 Support</h2>
+        <div class="flex flex-wrap gap-2 text-sm">
+          <span class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">Hope Floats</span>
+          <span class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">Sister Act</span>
+          <span class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">K-Drama</span>
+          <span class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium">AGY Ideas</span>
+          <span class="px-3 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Jan: Therapist</span>
+          <span class="px-3 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Maven</span>
+          <span class="px-3 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">BetterHelp</span>
+          <span class="px-3 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium">Mommy Groups</span>
         </div>
       </div>
 
@@ -264,10 +288,10 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden">
         <button onclick="toggleRemindersBox()" class="w-full p-4 flex items-center justify-between text-left">
           <div>
-            <h2 class="text-sm font-bold">🩺 10 C-Section Recovery Reminders</h2>
+            <h2 class="text-base font-bold">🩺 10 C-Section Recovery Reminders</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Tap to expand</p>
           </div>
-          <span id="rem-arrow" class="text-xs font-bold text-[var(--muted-foreground)]">▼</span>
+          <span id="rem-arrow" class="text-sm font-bold text-[var(--muted-foreground)]">▼</span>
         </button>
         <div id="recovery-reminders-list" class="hidden px-4 pb-4 space-y-2"></div>
       </div>
@@ -278,35 +302,58 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">💌 Notes to Myself</h2>
+            <h2 class="text-base font-bold">💌 Notes to Myself</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Saved on device for your letter</p>
           </div>
-          <button onclick="copyAllNotes()" id="copy-notes-btn" class="text-xs px-3 py-1.5 rounded-xl bg-[var(--secondary)] font-semibold">Copy all</button>
+          <button onclick="copyAllNotes()" id="copy-notes-btn" class="text-sm px-3.5 py-2 rounded-xl bg-[var(--secondary)] font-semibold shrink-0">Copy all</button>
         </div>
-        <div class="flex gap-2">
-          <input id="notes-tab-input" type="text" placeholder="Add a reflection or win..." class="flex-1 min-w-0 text-xs px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-          <button onclick="addNoteFromInput('notes-tab-input')" class="tap px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold shrink-0">Add</button>
+        <div class="space-y-2.5">
+          <textarea
+            id="notes-tab-input"
+            rows="5"
+            oninput="autoGrowTextarea(this)"
+            placeholder="Write a reflection, win, or note for your letter — or tap Voice Memo to speak it..."
+            class="w-full min-h-[140px] text-base leading-relaxed px-3.5 py-3 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] resize-none focus:outline-none focus:ring-2 focus:ring-rose-400/50"
+          ></textarea>
+          <div id="voice-status-notes-tab-input" class="hidden text-sm rounded-xl px-3 py-2 bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300"></div>
+          <div class="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              id="voice-btn-notes-tab-input"
+              onclick="toggleVoiceMemo('notes-tab-input')"
+              class="tap inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)]"
+            >
+              <span>🎙️</span><span>Voice Memo</span>
+            </button>
+            <button
+              type="button"
+              onclick="addNoteFromInput('notes-tab-input')"
+              class="tap px-5 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold shrink-0"
+            >
+              Save Note
+            </button>
+          </div>
         </div>
-        <div id="notes-list" class="space-y-2"></div>
+        <div id="notes-list" class="space-y-2.5"></div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <div class="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-3 space-y-0.5"><div class="font-bold">✨ You're Amazing</div><div class="text-[var(--muted-foreground)]">Credit your body &amp; mind.</div></div>
-        <div class="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-3 space-y-0.5"><div class="font-bold">⏳ Temporary</div><div class="text-[var(--muted-foreground)]">Soreness is healing.</div></div>
-        <div class="rounded-2xl border border-violet-500/20 bg-violet-500/10 p-3 space-y-0.5"><div class="font-bold">🧠 Check HALT</div><div class="text-[var(--muted-foreground)]">Name what you need.</div></div>
-        <div class="rounded-2xl border border-sky-500/20 bg-sky-500/10 p-3 space-y-0.5"><div class="font-bold">🎀 So Prepared</div><div class="text-[var(--muted-foreground)]">Built for convenience.</div></div>
+      <div class="grid grid-cols-2 gap-2.5 text-sm">
+        <div class="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-3.5 space-y-0.5"><div class="font-bold">✨ You're Amazing</div><div class="text-xs text-[var(--muted-foreground)]">Credit your body &amp; mind.</div></div>
+        <div class="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-3.5 space-y-0.5"><div class="font-bold">⏳ Temporary</div><div class="text-xs text-[var(--muted-foreground)]">Soreness is healing.</div></div>
+        <div class="rounded-2xl border border-violet-500/20 bg-violet-500/10 p-3.5 space-y-0.5"><div class="font-bold">🧠 Check HALT</div><div class="text-xs text-[var(--muted-foreground)]">Name what you need.</div></div>
+        <div class="rounded-2xl border border-sky-500/20 bg-sky-500/10 p-3.5 space-y-0.5"><div class="font-bold">🎀 So Prepared</div><div class="text-xs text-[var(--muted-foreground)]">Built for convenience.</div></div>
       </div>
     </section>
   </main>
 
   <!-- Bottom Tab Bar -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-2 py-1.5">
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-1.5 py-2">
     <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
-      <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">🏠</span><span>Today</span></button>
-      <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">🕒</span><span>Schedule</span></button>
-      <button onclick="switchTab('checklist')" data-tab="checklist" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">✅</span><span>Checklist</span></button>
-      <button onclick="switchTab('care')" data-tab="care" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">🥣</span><span>Care</span></button>
-      <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-xs font-semibold"><span class="text-base">💌</span><span>Notes</span></button>
+      <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">🏠</span><span>Today</span></button>
+      <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">🕒</span><span>Schedule</span></button>
+      <button onclick="switchTab('checklist')" data-tab="checklist" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">✅</span><span>Checklist</span></button>
+      <button onclick="switchTab('care')" data-tab="care" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">🥣</span><span>Care</span></button>
+      <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">💌</span><span>Notes</span></button>
     </div>
   </nav>
 
@@ -370,7 +417,19 @@
 
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function autoGrowTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      const minH = el.id === 'notes-tab-input' ? 140 : 88;
+      el.style.height = Math.max(minH, el.scrollHeight) + 'px';
+    }
+
     function switchTab(tab) {
+      if (voiceTargetId) stopVoiceMemo();
       currentTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
@@ -383,7 +442,13 @@
       });
       if (tab === 'schedule') renderSchedule();
       if (tab === 'checklist') renderChecklist();
-      if (tab === 'notes') renderNotes();
+      if (tab === 'notes') {
+        renderNotes();
+        autoGrowTextarea(document.getElementById('notes-tab-input'));
+      }
+      if (tab === 'today') {
+        autoGrowTextarea(document.getElementById('quick-note-input'));
+      }
     }
 
     function setPhase(p) { state.phase = p; saveState(); renderLiveShift(); if (currentTab === 'schedule') renderSchedule(); }
@@ -413,13 +478,13 @@
       });
 
       document.getElementById('live-shift-box').innerHTML = `
-        <div class="text-base font-bold">${s.title} <span class="text-xs font-medium text-[var(--muted-foreground)]">(${s.label})</span></div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">
-          <div class="rounded-xl bg-[var(--card)]/80 px-2.5 py-1.5"><span class="font-bold text-rose-600 dark:text-rose-300">You:</span> ${s.you}</div>
-          <div class="rounded-xl bg-[var(--card)]/80 px-2.5 py-1.5"><span class="font-bold text-sky-600 dark:text-sky-300">Partner:</span> ${s.chris}</div>
-          ${state.phase === 'w12' ? `<div class="rounded-xl bg-[var(--card)]/80 px-2.5 py-1.5"><span class="font-bold text-amber-600 dark:text-amber-300">Mom:</span> ${s.mom}</div>` : ''}
+        <div class="text-lg font-bold leading-snug">${s.title} <span class="text-sm font-medium text-[var(--muted-foreground)]">(${s.label})</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+          <div class="rounded-xl bg-[var(--card)]/80 px-3 py-2"><span class="font-bold text-rose-600 dark:text-rose-300">You:</span> ${s.you}</div>
+          <div class="rounded-xl bg-[var(--card)]/80 px-3 py-2"><span class="font-bold text-sky-600 dark:text-sky-300">Partner:</span> ${s.chris}</div>
+          ${state.phase === 'w12' ? `<div class="rounded-xl bg-[var(--card)]/80 px-3 py-2"><span class="font-bold text-amber-600 dark:text-amber-300">Mom:</span> ${s.mom}</div>` : ''}
         </div>
-        <div class="text-xs text-[var(--muted-foreground)]">Next: ${next.label} (${next.title})</div>
+        <div class="text-sm text-[var(--muted-foreground)]">Next: ${next.label} (${next.title})</div>
       `;
     }
 
@@ -463,9 +528,9 @@
 
     function renderHaltLogs() {
       document.getElementById('halt-log-list').innerHTML = state.haltLogs.slice(0, 4).map(h => `
-        <div class="text-xs rounded-xl bg-[var(--secondary)] px-3 py-1.5 flex items-center justify-between gap-2">
+        <div class="text-sm rounded-xl bg-[var(--secondary)] px-3 py-2 flex items-center justify-between gap-2">
           <span><span class="font-semibold text-violet-600 dark:text-violet-300">${h.stamp}:</span> ${h.items}</span>
-          <button onclick="deleteHaltLog('${h.id}')" class="text-[var(--muted-foreground)]">✕</button>
+          <button onclick="deleteHaltLog('${h.id}')" class="text-[var(--muted-foreground)] px-1">✕</button>
         </div>
       `).join('');
     }
@@ -476,12 +541,12 @@
 
     function renderDaily() {
       document.getElementById('walk-buttons').innerHTML = state.walks.map((d, i) => `
-        <button onclick="toggleWalk(${i})" class="tap py-2 rounded-2xl border text-xs font-bold transition ${d ? 'bg-emerald-500 text-white border-emerald-500' : 'border-[var(--border)]'}">
+        <button onclick="toggleWalk(${i})" class="tap py-2.5 rounded-2xl border text-sm font-bold transition ${d ? 'bg-emerald-500 text-white border-emerald-500' : 'border-[var(--border)]'}">
           🚶 ${i + 1} ${d ? '✓' : ''}
         </button>
       `).join('');
       document.getElementById('daily-care-buttons').innerHTML = Object.entries(state.care).map(([k, d]) => `
-        <button onclick="toggleCare('${k}')" class="tap py-2 px-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-between transition ${d ? 'bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-300' : 'border-[var(--border)]'}">
+        <button onclick="toggleCare('${k}')" class="tap py-2.5 px-3 rounded-2xl border text-sm font-semibold flex items-center justify-between transition ${d ? 'bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-300' : 'border-[var(--border)]'}">
           <span>${k}</span><span>${d ? '✓' : ''}</span>
         </button>
       `).join('');
@@ -501,12 +566,12 @@
       const curIdx = getCurrentShiftIndex();
       if (scheduleView === 'shifts') {
         el.innerHTML = SHIFTS.map((s, i) => `
-          <div class="bg-[var(--card)] border rounded-2xl p-3 space-y-1 ${i === curIdx ? 'border-rose-500 bg-rose-500/5' : 'border-[var(--border)]'}">
-            <div class="flex items-center justify-between text-xs">
+          <div class="bg-[var(--card)] border rounded-2xl p-3.5 space-y-1.5 ${i === curIdx ? 'border-rose-500 bg-rose-500/5' : 'border-[var(--border)]'}">
+            <div class="flex items-center justify-between gap-2 text-sm">
               <span class="font-bold">${s.label} • ${s.title}</span>
-              ${i === curIdx ? '<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold">NOW</span>' : ''}
+              ${i === curIdx ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold shrink-0">NOW</span>' : ''}
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">You: ${s.you} • Partner: ${s.chris}${state.phase === 'w12' ? ' • Mom: ' + s.mom : ''}</div>
+            <div class="text-sm text-[var(--muted-foreground)] leading-snug">You: ${s.you} • Partner: ${s.chris}${state.phase === 'w12' ? ' • Mom: ' + s.mom : ''}</div>
           </div>
         `).join('');
       } else if (scheduleView === 'grandma') {
@@ -518,19 +583,19 @@
           ['4:30–6:00 PM', 'Big Sis 5 PM pickup + VIP snack & crafts'],
           ['6:00–7:00 PM', 'Wash dinner dishes/bottles, off at 7 PM']
         ];
-        el.innerHTML = ops.map(([t, d]) => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex justify-between gap-3 text-xs"><span class="font-bold text-amber-600 dark:text-amber-300 shrink-0">${t}</span><span class="text-right text-[var(--muted-foreground)]">${d}</span></div>`).join('');
+        el.innerHTML = ops.map(([t, d]) => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex justify-between gap-3 text-sm"><span class="font-bold text-amber-600 dark:text-amber-300 shrink-0">${t}</span><span class="text-right text-[var(--muted-foreground)]">${d}</span></div>`).join('');
       } else {
         el.innerHTML = `
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2">
-            <div class="text-xs font-bold text-rose-600 dark:text-rose-300">Bay Club SF (3:30–7:30 PM Awake Window, Wks 6+)</div>
-            <div class="space-y-1.5 text-xs">
-              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Therapeutic Yoga</b> (Main Club)</span><span class="font-semibold">4:00 PM</span></div>
-              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Mat Pilates on Lawn</b> (Waterfront)</span><span class="font-semibold">6:00 PM</span></div>
-              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Roll &amp; Restore</b> (Main Club)</span><span class="font-semibold">6:00 PM</span></div>
-              <div class="p-2 rounded-xl bg-[var(--secondary)] flex justify-between"><span><b>Private Reformer</b> (Local Club)</span><span class="font-semibold">3:30–5:30 PM</span></div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2.5">
+            <div class="text-sm font-bold text-rose-600 dark:text-rose-300">Bay Club SF (3:30–7:30 PM Awake Window, Wks 6+)</div>
+            <div class="space-y-2 text-sm">
+              <div class="p-2.5 rounded-xl bg-[var(--secondary)] flex justify-between gap-2"><span><b>Therapeutic Yoga</b> (Main Club)</span><span class="font-semibold shrink-0">4:00 PM</span></div>
+              <div class="p-2.5 rounded-xl bg-[var(--secondary)] flex justify-between gap-2"><span><b>Mat Pilates on Lawn</b> (Waterfront)</span><span class="font-semibold shrink-0">6:00 PM</span></div>
+              <div class="p-2.5 rounded-xl bg-[var(--secondary)] flex justify-between gap-2"><span><b>Roll &amp; Restore</b> (Main Club)</span><span class="font-semibold shrink-0">6:00 PM</span></div>
+              <div class="p-2.5 rounded-xl bg-[var(--secondary)] flex justify-between gap-2"><span><b>Private Reformer</b> (Local Club)</span><span class="font-semibold shrink-0">3:30–5:30 PM</span></div>
             </div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-1.5 text-xs">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2 text-sm">
             <div class="font-bold text-violet-600 dark:text-violet-300">Priority Postnatal &amp; Quick PT Check</div>
             <div><b>Preggo Pilates</b> (Local Studio) — Early Postnatal &amp; Baby &amp; Me.</div>
             <div><b>Pelvic Floor PT (1–2 visits):</b> Local Pelvic Floor PT.</div>
@@ -562,16 +627,16 @@
         const isOpen = q ? true : openSection === si;
         return `
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden">
-            <button onclick="toggleSection(${si})" class="w-full p-3.5 flex items-center justify-between text-left">
-              <span class="text-xs font-bold">${sec.section}</span>
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-${sec.color}-500/15 text-${sec.color}-600 dark:text-${sec.color}-300">${secDone}/${sec.items.length}</span>
+            <button onclick="toggleSection(${si})" class="w-full p-4 flex items-center justify-between text-left gap-2">
+              <span class="text-base font-bold">${sec.section}</span>
+              <span class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-${sec.color}-500/15 text-${sec.color}-600 dark:text-${sec.color}-300 shrink-0">${secDone}/${sec.items.length}</span>
             </button>
-            ${isOpen ? `<div class="px-3.5 pb-3.5 space-y-1.5">${filtered.map(({ item, key }) => {
+            ${isOpen ? `<div class="px-4 pb-4 space-y-2">${filtered.map(({ item, key }) => {
               const isDone = !!state.checked[key];
               return `
-                <label class="flex items-start gap-2.5 p-2 rounded-2xl border border-[var(--border)] cursor-pointer ${isDone ? 'opacity-55 bg-[var(--secondary)]' : ''}">
-                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${key}')" class="mt-0.5 accent-emerald-500 shrink-0" />
-                  <span class="text-xs ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${item}</span>
+                <label class="flex items-start gap-3 p-2.5 rounded-2xl border border-[var(--border)] cursor-pointer ${isDone ? 'opacity-55 bg-[var(--secondary)]' : ''}">
+                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${key}')" class="w-4 h-4 mt-1 accent-emerald-500 shrink-0" />
+                  <span class="text-sm leading-snug ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${item}</span>
                 </label>
               `;
             }).join('')}</div>` : ''}
@@ -605,9 +670,9 @@
       if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
       document.getElementById('doordash-count').textContent = state.doordash.length;
       document.getElementById('doordash-list').innerHTML = state.doordash.map(d => `
-        <div class="text-xs rounded-xl bg-[var(--secondary)] px-3 py-1.5 flex items-center justify-between gap-2">
-          <span><span class="font-bold text-amber-600 dark:text-amber-300">${d.date}:</span> ${d.item}</span>
-          <button onclick="deleteDoorDash('${d.id}')" class="text-[var(--muted-foreground)]">✕</button>
+        <div class="text-sm rounded-xl bg-[var(--secondary)] px-3 py-2 flex items-center justify-between gap-2">
+          <span><span class="font-bold text-amber-600 dark:text-amber-300">${escapeHtml(d.date)}:</span> ${escapeHtml(d.item)}</span>
+          <button onclick="deleteDoorDash('${d.id}')" class="text-[var(--muted-foreground)] px-1">✕</button>
         </div>
       `).join('');
     }
@@ -631,8 +696,8 @@
       document.getElementById('fiber-buttons').innerHTML = FIBER_ITEMS.map(f => {
         const done = !!state.fiber[f.key];
         return `
-          <button onclick="toggleFiber('${f.key}')" class="tap py-2 px-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-between transition ${done ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'border-[var(--border)]'}">
-            <span>${f.label}</span><span>${done ? '✓' : '+' + f.grams + 'g'}</span>
+          <button onclick="toggleFiber('${f.key}')" class="tap py-2.5 px-3 rounded-2xl border text-sm font-semibold flex items-center justify-between gap-1 transition ${done ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300' : 'border-[var(--border)]'}">
+            <span>${f.label}</span><span class="shrink-0">${done ? '✓' : '+' + f.grams + 'g'}</span>
           </button>
         `;
       }).join('');
@@ -646,17 +711,162 @@
 
     function renderRecoveryReminders() {
       document.getElementById('recovery-reminders-list').innerHTML = RECOVERY_REMINDERS.map(([t, b]) => `
-        <div class="rounded-2xl bg-[var(--secondary)] p-2.5 text-xs"><span class="font-bold">${t}:</span> <span class="text-[var(--muted-foreground)]">${b}</span></div>
+        <div class="rounded-2xl bg-[var(--secondary)] p-3 text-sm leading-relaxed"><span class="font-bold">${t}:</span> <span class="text-[var(--muted-foreground)]">${b}</span></div>
       `).join('');
     }
 
+    // Voice Memo -> Live Speech-to-Text Transcription
+    const SpeechRecAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let voiceRec = null;
+    let voiceTargetId = null;
+    let voiceBaseText = '';
+    let voiceTimer = null;
+    let voiceSeconds = 0;
+
+    function formatVoiceTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function setVoiceStatus(inputId, msg, isError) {
+      const el = document.getElementById('voice-status-' + inputId);
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.classList.remove('hidden');
+      el.textContent = msg;
+      el.classList.toggle('bg-amber-500/10', !!isError);
+      el.classList.toggle('border-amber-500/25', !!isError);
+      el.classList.toggle('text-amber-700', !!isError);
+      el.classList.toggle('dark:text-amber-300', !!isError);
+      el.classList.toggle('bg-rose-500/10', !isError);
+      el.classList.toggle('border-rose-500/20', !isError);
+      el.classList.toggle('text-rose-600', !isError);
+      el.classList.toggle('dark:text-rose-300', !isError);
+    }
+
+    function resetVoiceButton(inputId) {
+      const btn = document.getElementById('voice-btn-' + inputId);
+      if (!btn) return;
+      const defaultBg = inputId === 'quick-note-input' ? 'bg-[var(--card)]' : 'bg-[var(--secondary)]';
+      btn.className = `tap inline-flex items-center gap-1.5 ${inputId === 'notes-tab-input' ? 'px-4' : 'px-3.5'} py-2.5 rounded-xl ${defaultBg} border border-[var(--border)] text-sm font-semibold text-[var(--foreground)]`;
+      btn.innerHTML = '<span>🎙️</span><span>Voice Memo</span>';
+    }
+
+    function renderRecordingButton(inputId) {
+      const btn = document.getElementById('voice-btn-' + inputId);
+      if (!btn) return;
+      btn.className = `tap inline-flex items-center gap-2 ${inputId === 'notes-tab-input' ? 'px-4' : 'px-3.5'} py-2.5 rounded-xl bg-rose-600 text-white border border-rose-600 text-sm font-semibold shadow-sm`;
+      btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span><span>Stop (${formatVoiceTime(voiceSeconds)})</span>`;
+    }
+
+    function stopVoiceMemo(keepMessage) {
+      if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; }
+      const prevId = voiceTargetId;
+      voiceTargetId = null;
+      if (voiceRec) {
+        const rec = voiceRec;
+        voiceRec = null;
+        try { rec.stop(); } catch (e) {}
+      }
+      if (prevId) {
+        resetVoiceButton(prevId);
+        if (!keepMessage) setVoiceStatus(prevId, '');
+      }
+    }
+
+    function toggleVoiceMemo(inputId) {
+      if (voiceTargetId === inputId) {
+        stopVoiceMemo();
+        return;
+      }
+      if (voiceTargetId) {
+        stopVoiceMemo();
+      }
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+
+      if (!SpeechRecAPI) {
+        setVoiceStatus(inputId, 'Voice transcription is not supported in this browser mode. Tap inside the text box and use your phone keyboard\'s 🎤 microphone button (or open in Safari/Chrome).', true);
+        return;
+      }
+
+      try {
+        const rec = new SpeechRecAPI();
+        rec.lang = navigator.language || 'en-US';
+        rec.continuous = true;
+        rec.interimResults = true;
+
+        voiceRec = rec;
+        voiceTargetId = inputId;
+        voiceBaseText = inp.value.trim();
+        voiceSeconds = 0;
+
+        renderRecordingButton(inputId);
+        setVoiceStatus(inputId, '🎙️ Listening... speak naturally, then tap Stop when done.', false);
+
+        voiceTimer = setInterval(() => {
+          voiceSeconds++;
+          if (voiceTargetId === inputId) renderRecordingButton(inputId);
+        }, 1000);
+
+        rec.onresult = (event) => {
+          const parts = [];
+          for (let i = 0; i < event.results.length; i++) {
+            const t = (event.results[i][0]?.transcript || '').trim();
+            if (t) parts.push(t);
+          }
+          const spoken = parts.join(' ').trim();
+          if (spoken) {
+            inp.value = voiceBaseText ? `${voiceBaseText} ${spoken}` : spoken;
+            autoGrowTextarea(inp);
+          }
+        };
+
+        rec.onerror = (event) => {
+          const err = event.error || 'unknown';
+          if (err === 'aborted') {
+            stopVoiceMemo();
+            return;
+          }
+          let msg = `Voice transcription stopped (${err}). Tap Voice Memo to try again or use your keyboard's 🎤 key.`;
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            msg = 'Microphone permission was blocked. Allow mic access in your browser settings, or tap the 🎤 key on your phone keyboard.';
+          } else if (err === 'no-speech') {
+            msg = 'No speech heard — tap Voice Memo to try again.';
+          }
+          stopVoiceMemo(true);
+          setVoiceStatus(inputId, msg, true);
+        };
+
+        rec.onend = () => {
+          if (voiceTargetId === inputId) {
+            stopVoiceMemo();
+          }
+        };
+
+        rec.start();
+      } catch (e) {
+        stopVoiceMemo(true);
+        setVoiceStatus(inputId, 'Could not start voice memo. Try tapping inside the box and using your phone keyboard\'s 🎤 dictation key.', true);
+      }
+    }
+
     function addNoteFromInput(inputId) {
+      if (voiceTargetId === inputId) stopVoiceMemo();
       const inp = document.getElementById(inputId);
       const val = inp.value.trim();
       if (!val) return;
       const date = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
       state.notes.unshift({ id: 'n_' + Date.now(), date, text: val });
-      inp.value = ''; saveState(); renderNotes();
+      inp.value = '';
+      autoGrowTextarea(inp);
+      setVoiceStatus(inputId, '');
+      saveState(); renderNotes();
       if (inputId === 'quick-note-input') switchTab('notes');
     }
 
@@ -670,9 +880,9 @@
 
     function renderNotes() {
       document.getElementById('notes-list').innerHTML = state.notes.map(n => `
-        <div class="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-3 flex items-start justify-between gap-2 text-xs">
-          <div><span class="font-bold text-rose-600 dark:text-rose-300">${n.date}:</span> ${n.text}</div>
-          <button onclick="deleteNote('${n.id}')" class="text-[var(--muted-foreground)] px-1">✕</button>
+        <div class="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-3.5 flex items-start justify-between gap-2.5 text-sm leading-relaxed">
+          <div class="min-w-0 whitespace-pre-wrap break-words"><span class="font-bold text-rose-600 dark:text-rose-300">${escapeHtml(n.date)}:</span> ${escapeHtml(n.text)}</div>
+          <button onclick="deleteNote('${n.id}')" class="text-[var(--muted-foreground)] px-1.5 shrink-0">✕</button>
         </div>
       `).join('');
     }
@@ -708,7 +918,7 @@
 
     function delPin() { pinEntry = pinEntry.slice(0, -1); updatePinDots(); }
     function clearPin() { pinEntry = ''; document.getElementById('pin-error').classList.add('hidden'); updatePinDots(); }
-    function lockApp() { sessionStorage.removeItem('pp_hub_unlocked'); pinEntry = ''; updatePinDots(); document.getElementById('pin-lock').classList.remove('hidden'); }
+    function lockApp() { if (voiceTargetId) stopVoiceMemo(); sessionStorage.removeItem('pp_hub_unlocked'); pinEntry = ''; updatePinDots(); document.getElementById('pin-lock').classList.remove('hidden'); }
 
     if (sessionStorage.getItem('pp_hub_unlocked') === '1') {
       document.getElementById('pin-lock').classList.add('hidden');
