@@ -35,13 +35,14 @@
         --link: #fda4af;
       }
     }
-    html { font-size: 17px; }
-    body { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+    html { font-size: 17px; height: 100%; }
+    body { height: 100%; height: 100dvh; overflow: hidden; }
+    #app-scroll { -webkit-overflow-scrolling: touch; }
     .tap { transition: transform 0.1s ease; }
     .tap:active { transform: scale(0.97); }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body class="h-[100dvh] flex flex-col overflow-hidden bg-[var(--background)] text-[var(--foreground)] antialiased m-0">
   <!-- 4-Digit PIN Lock Screen -->
   <div id="pin-lock" class="fixed inset-0 z-50 bg-[var(--background)] flex items-center justify-center p-5">
     <div class="w-full max-w-xs bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 space-y-5 text-center shadow-sm">
@@ -74,9 +75,12 @@
     </div>
   </div>
 
-  <!-- App Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-4 py-3">
-    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+  <!-- App Header (Solid) -->
+  <header
+    class="shrink-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3.5 pb-3"
+    style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px));"
+  >
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-lg shadow-sm shrink-0">🌸</div>
         <div class="min-w-0">
@@ -84,19 +88,29 @@
           <p id="header-clock" class="text-xs text-[var(--muted-foreground)] truncate">Loading...</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="checklist-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">0/0</span>
-        <button onclick="lockApp()" title="Lock" class="tap px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] text-sm">🔒</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="chat-fab"
+          onclick="openChat()"
+          class="tap inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-gradient-to-r from-rose-500 to-violet-600 text-white text-xs font-bold shadow-sm"
+        >
+          <span>✨</span><span>Chat</span>
+          <span id="chat-fab-badge" class="hidden px-1.5 py-0.5 rounded-full bg-white text-rose-600 text-[11px] font-extrabold leading-none">0</span>
+        </button>
+        <span id="checklist-badge" class="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">0/0</span>
+        <button onclick="lockApp()" title="Lock" class="tap px-2 py-1.5 rounded-xl bg-[var(--secondary)] text-sm">🔒</button>
       </div>
     </div>
   </header>
 
   <!-- Due Reminder Alert Banner -->
-  <div id="due-reminder-banner" class="hidden sticky top-[65px] z-30 px-4 pt-2">
+  <div id="due-reminder-banner" class="hidden shrink-0 z-30 bg-[var(--background)] px-4 pt-2">
     <div class="max-w-xl mx-auto rounded-2xl bg-rose-600 text-white p-3.5 shadow-lg space-y-2" id="due-reminder-content"></div>
   </div>
 
-  <main class="max-w-xl mx-auto px-4 py-4 space-y-4">
+  <!-- Scrollable Page Viewport (strictly between solid header & solid bottom menu) -->
+  <main id="app-scroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+    <div class="max-w-xl mx-auto px-4 pt-4 pb-10 space-y-4">
     <!-- TAB 1: TODAY -->
     <section id="tab-today" class="tab-panel space-y-4">
       <!-- Live Shift Hero -->
@@ -364,12 +378,13 @@
         <div class="rounded-2xl border border-sky-500/20 bg-sky-500/10 p-3.5 space-y-0.5"><div class="font-bold">🎀 So Prepared</div><div class="text-xs text-[var(--muted-foreground)]">Built for convenience.</div></div>
       </div>
     </section>
+    </div>
   </main>
 
-  <!-- Bottom Tab Bar (Solid) -->
+  <!-- Bottom Tab Bar (Solid, Dedicated Row Below Scrollable Viewport) -->
   <nav
-    class="fixed bottom-0 inset-x-0 z-40 bg-[var(--card)] border-t border-[var(--border)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-1.5 pt-2"
-    style="padding-bottom: max(0.55rem, env(safe-area-inset-bottom, 0px));"
+    class="shrink-0 z-40 bg-[var(--card)] border-t border-[var(--border)] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-1.5 pt-2"
+    style="padding-bottom: max(0.6rem, env(safe-area-inset-bottom, 0px));"
   >
     <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
       <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">🏠</span><span>Today</span></button>
@@ -379,17 +394,6 @@
       <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn flex flex-col items-center py-1 rounded-2xl text-[13px] font-semibold"><span class="text-xl">💌</span><span>Notes</span></button>
     </div>
   </nav>
-
-  <!-- Floating Chat / Quick Add Button -->
-  <button
-    id="chat-fab"
-    onclick="openChat()"
-    style="bottom: calc(82px + env(safe-area-inset-bottom, 0px));"
-    class="tap fixed right-4 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-rose-500 to-violet-600 text-white text-sm font-bold shadow-lg shadow-rose-500/25"
-  >
-    <span>✨</span><span>Chat / Add</span>
-    <span id="chat-fab-badge" class="hidden px-1.5 py-0.5 rounded-full bg-white text-rose-600 text-xs font-extrabold leading-none">0</span>
-  </button>
 
   <!-- Slide-Up Hub Assistant Chat Drawer -->
   <div id="chat-drawer" class="hidden fixed inset-0 z-[45] bg-black/45 backdrop-blur-xs flex items-end justify-center">
@@ -545,6 +549,8 @@
       currentTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
+      const scroller = document.getElementById('app-scroll');
+      if (scroller) scroller.scrollTop = 0;
       document.querySelectorAll('.nav-btn').forEach(b => {
         const active = b.dataset.tab === tab;
         b.classList.toggle('text-rose-600', active);
