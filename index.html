@@ -236,7 +236,7 @@
 
     <!-- TAB 3: CHECKLIST -->
     <section id="tab-checklist" class="tab-panel hidden space-y-3">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-2.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold">Checklist</h2>
@@ -246,6 +246,10 @@
         </div>
         <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
           <div id="checklist-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="toggle-done-checklist-btn" onclick="toggleShowDoneChecklist()" class="tap text-xs px-3 py-1.5 rounded-xl bg-[var(--secondary)] font-semibold text-[var(--muted-foreground)]">Show done (0)</button>
+          <button onclick="openChat('Add to checklist: ')" class="tap text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">+ Add item</button>
         </div>
       </div>
       <div id="checklist-container" class="space-y-2.5"></div>
@@ -285,22 +289,69 @@
         </div>
       </div>
 
-      <!-- DoorDash Dates Tracker -->
+      <!-- DoorDash Orders & Leftovers Tracker -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-bold">🛵 DoorDash Dates</h2>
-          <span id="doordash-count" class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">0</span>
+          <div>
+            <h2 class="text-base font-bold">🛵 DoorDash &amp; Leftovers</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Check off items as you eat them</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="toggle-eaten-dd-btn" onclick="toggleShowEatenDoorDash()" class="hidden tap text-xs px-2.5 py-1 rounded-xl bg-[var(--secondary)] font-semibold text-[var(--muted-foreground)]">Show eaten</button>
+            <span id="doordash-count" class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">0</span>
+          </div>
         </div>
+
+        <!-- Upload Screenshot Button -->
+        <input id="dd-photo-input" type="file" accept="image/*" onchange="handleDoorDashPhoto(this)" class="hidden" />
+        <button
+          type="button"
+          onclick="document.getElementById('dd-photo-input').click()"
+          class="tap w-full py-2.5 px-4 rounded-2xl border-2 border-dashed border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-sm font-bold flex items-center justify-center gap-2"
+        >
+          <span>📸</span><span>Upload Order Screenshot</span>
+        </button>
+
+        <!-- OCR Scan Progress / Status -->
+        <div id="dd-ocr-status" class="hidden text-sm rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-300 px-3.5 py-2.5"></div>
+
+        <!-- Editable Scanned Order Review Box -->
+        <div id="dd-draft-box" class="hidden rounded-2xl border border-amber-500/35 bg-[var(--background)] p-3.5 space-y-3">
+          <div class="flex items-start gap-3">
+            <img id="dd-draft-thumb" alt="Order screenshot" class="hidden w-16 h-20 object-cover rounded-xl border border-[var(--border)] shrink-0" />
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-300">Review Scanned Order</div>
+              <input id="dd-draft-restaurant" type="text" placeholder="Restaurant name (e.g. Delica)" class="w-full text-base px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+              <input id="dd-draft-date" type="date" class="w-full text-base px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label for="dd-draft-items" class="text-xs font-semibold text-[var(--muted-foreground)]">Food items (one per line — edit or add any missed items):</label>
+            <textarea
+              id="dd-draft-items"
+              rows="4"
+              oninput="autoGrowTextarea(this)"
+              placeholder="Salmon Bowl&#10;Veggie Miso Soup&#10;Edamame"
+              class="w-full min-h-[104px] text-base leading-relaxed px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] resize-none focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+            ></textarea>
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="cancelDoorDashDraft()" class="tap px-3.5 py-2 rounded-xl bg-[var(--secondary)] text-sm font-semibold text-[var(--muted-foreground)]">Cancel</button>
+            <button type="button" onclick="saveDoorDashDraft()" class="tap px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold">Save Order Checklist</button>
+          </div>
+        </div>
+
+        <!-- Quick-Log & Manual Entry -->
         <div class="flex flex-wrap gap-2">
-          <button onclick="quickDoorDash('Delica — Salmon Bowl')" class="tap text-sm px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-semibold">+ Delica Salmon</button>
-          <button onclick="quickDoorDash('Fancy Matcha Place — Veggie Miso')" class="tap text-sm px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold">+ Matcha Miso</button>
+          <button onclick="quickDoorDash('Delica', ['Salmon Bowl'])" class="tap text-sm px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-semibold">+ Delica Salmon</button>
+          <button onclick="quickDoorDash('Fancy Matcha Place', ['Veggie Miso Soup'])" class="tap text-sm px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold">+ Matcha Miso</button>
         </div>
         <div class="flex flex-wrap gap-2">
           <input id="dd-date" type="date" class="text-base px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-          <input id="dd-item" type="text" placeholder="Order..." class="flex-1 min-w-[140px] text-base px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          <input id="dd-item" type="text" placeholder="Place: Item 1, Item 2..." class="flex-1 min-w-[140px] text-base px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
           <button onclick="addDoorDash()" class="tap px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold shrink-0">Log</button>
         </div>
-        <div id="doordash-list" class="space-y-1.5"></div>
+        <div id="doordash-list" class="space-y-2.5"></div>
       </div>
 
       <!-- Watches & Support Pills -->
@@ -475,11 +526,33 @@
     ];
 
     const CHECKLIST_DATA = [
-      { section: '1. Pre-Op & Hospital', color: 'sky', items: ['Photo ID, insurance card, pre-reg forms, pediatrician info', 'Confirm NPO cutoffs (8h food / 2h clear liquids)', 'Confirm Hibiclens antiseptic shower', 'Remove jewelry, nail polish & contacts (pack glasses)', 'Share feeding plan (colostrum Days 1–2 → 2 oz RTF formula)'] },
-      { section: '2. Feeding & Milk Suppression', color: 'violet', items: ['Button-down PJs / zip hoodies / nursing tanks', 'Travel nipple balm', 'Nursing pillow (optional)', '2–3 tight wire-free sports bras (Days 3+)', 'Disposable nursing pads (3–4 days)', 'Cold gel packs or chilled cabbage leaves', 'Ask OB about Sudafed before discharge', 'Peppermint tea / Altoids', 'Home formula station (2 oz RTF, powder, pitcher, glass bottles)'] },
-      { section: '3. Hospital Bag — For You', color: 'rose', items: ['2–3 ultra-soft high-waisted underwear', 'High-waisted loungewear / nightgowns', 'Robe & shower sandals (optional)', 'Grip socks & slip-on slippers', 'Phone & extra-long charger (6–10 ft)', 'Favorite post-op snacks', 'Favorite pillow/blanket & entertainment', 'Toiletries (brush, paste, deodorant, hairbrush, chapstick, lotion, ties/headband)', 'Frida Mom upside-down peri bottle'] },
-      { section: '4. Partner, Baby & Big Sis', color: 'amber', items: ['Partner: warm layers, snacks, water, overnight bag, camera', 'Baby: 2–3 two-way zip sleepers (NB & 0–3M)', 'Baby: Going-home outfit (NB & 0–3M), hat, blanket (+ extra wipes/diapers)', 'Baby: Installed infant car seat', 'Big Sis: Day 22 Advent Present', 'Big Sis: Day 23 Advent Present', 'Big Sis: Day 24 Advent Present', 'Big Sis: Day 25 Advent Present', 'Big Sis: Day 26 Advent Present', 'Big Sis: Big Sis Gift'] },
-      { section: '5. Home Recovery & To-Dos', color: 'emerald', items: ['"No-Bending" zone at waist height', 'Countertop bottle station', 'Pillow fort for incline sleep', 'Pantry: prune juice, peppermint tea, snacks, maxi pads', 'School drop-off & no-lifting help confirmed', '6+ Wks: Prioritize Preggo Pilates + quick 1–2 visit PT check', 'Jan: Start support (Therapist, Maven, BetterHelp, mommy groups)', 'Send baby photos (Work, Mom Groups & Friends)', 'Register Baby\'s Trump Account when SSN arrives', 'Return Dino Pups Lava set & Eufy bottle washer'] }
+      {
+        section: '1. Home Recovery & To-Dos',
+        color: 'emerald',
+        items: [
+          { id: 'home-nobend', text: '"No-Bending" zone at waist height' },
+          { id: 'home-bottles', text: 'Countertop bottle station' },
+          { id: 'home-pillow', text: 'Pillow fort for incline sleep' },
+          { id: 'home-pantry', text: 'Pantry: prune juice, peppermint tea, snacks, maxi pads' },
+          { id: 'home-help', text: 'School drop-off & no-lifting help confirmed' },
+          { id: 'home-photos', text: 'Send baby photos (Work, Mom Groups & Friends)' },
+          { id: 'home-trump', text: 'Register Baby\'s Trump Account when SSN arrives' },
+          { id: 'home-returns', text: 'Return Dino Pups Lava set & Eufy bottle washer' },
+          { id: 'home-support', text: 'Jan: Start support (Therapist, Maven, BetterHelp, mommy groups)' },
+          { id: 'home-pilates', text: '6+ Wks: Prioritize Preggo Pilates + quick 1–2 visit PT check' }
+        ]
+      },
+      {
+        section: '2. Milk Suppression & Feeding',
+        color: 'violet',
+        items: [
+          { id: 'feed-bras', text: '2–3 tight wire-free sports bras (Days 3+)' },
+          { id: 'feed-pads', text: 'Disposable nursing pads (3–4 days)' },
+          { id: 'feed-cold', text: 'Cold gel packs or chilled cabbage leaves' },
+          { id: 'feed-tea', text: 'Peppermint tea / Altoids' },
+          { id: 'feed-formula', text: 'Home formula station (2 oz RTF, powder, pitcher, glass bottles)' }
+        ]
+      }
     ];
 
     const RECOVERY_REMINDERS = [
@@ -502,24 +575,33 @@
     let state = loadState();
     let currentTab = 'today';
     let scheduleView = 'shifts';
-    let openSection = 0;
+    let openSection = -2; // -2 means all active sections open by default
+    let showDoneChecklist = false;
+    let showEatenDoorDash = false;
 
     function loadState() {
       const defaults = {
         phase: 'w12', halt: [], haltLogs: [], walks: [false, false, false, false],
         care: { '💊 Meds': false, '💧 Water': false, '🌾 Fiber': false, '✨ Kegels': false, '🫁 Breath': false, '🩹 Incision': false },
         fiber: {}, doordash: [], checked: {}, notes: DEFAULT_NOTES,
-        reminders: [], customChecklist: [], chatHistory: []
+        reminders: [], customChecklist: [], dismissedChecklist: [], chatHistory: []
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const customList = Array.isArray(parsed.customChecklist)
+            ? parsed.customChecklist.map(c => ({
+                ...c,
+                sectionIndex: (typeof c.sectionIndex === 'number' && c.sectionIndex < CHECKLIST_DATA.length) ? c.sectionIndex : 0
+              }))
+            : [];
           return {
             ...defaults,
             ...parsed,
             reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
-            customChecklist: Array.isArray(parsed.customChecklist) ? parsed.customChecklist : [],
+            customChecklist: customList,
+            dismissedChecklist: Array.isArray(parsed.dismissedChecklist) ? parsed.dismissedChecklist : [],
             chatHistory: Array.isArray(parsed.chatHistory) ? parsed.chatHistory : []
           };
         }
@@ -538,6 +620,10 @@
       el.style.height = 'auto';
       if (el.id === 'chat-input') {
         el.style.height = Math.min(140, Math.max(44, el.scrollHeight)) + 'px';
+        return;
+      }
+      if (el.id === 'dd-draft-items') {
+        el.style.height = Math.max(104, el.scrollHeight) + 'px';
         return;
       }
       const minH = el.id === 'notes-tab-input' ? 140 : 88;
@@ -722,8 +808,23 @@
       }
     }
 
-    function toggleSection(si) { openSection = openSection === si ? -1 : si; renderChecklist(); }
-    function toggleCheck(key) { state.checked[key] = !state.checked[key]; saveState(); renderChecklist(); updateChecklistBadge(); }
+    function toggleSection(si) {
+      if (openSection === -2) openSection = si === 0 ? 1 : 0;
+      else openSection = openSection === si ? -1 : si;
+      renderChecklist();
+    }
+
+    function toggleCheck(key) {
+      state.checked[key] = !state.checked[key];
+      saveState();
+      renderChecklist();
+      updateChecklistBadge();
+    }
+
+    function toggleShowDoneChecklist() {
+      showDoneChecklist = !showDoneChecklist;
+      renderChecklist();
+    }
 
     function deleteCustomChecklistItem(id) {
       state.customChecklist = state.customChecklist.filter(c => c.id !== id);
@@ -733,8 +834,22 @@
       updateChecklistBadge();
     }
 
+    function dismissChecklistItem(key, isCustom) {
+      if (isCustom) {
+        deleteCustomChecklistItem(key);
+        return;
+      }
+      if (!state.dismissedChecklist.includes(key)) state.dismissedChecklist.push(key);
+      delete state.checked[key];
+      saveState();
+      renderChecklist();
+      updateChecklistBadge();
+    }
+
     function getSectionChecklistItems(si) {
-      const builtIn = CHECKLIST_DATA[si].items.map((item, ii) => ({ item, key: `${si}-${ii}`, custom: false }));
+      const builtIn = CHECKLIST_DATA[si].items
+        .filter(item => !state.dismissedChecklist.includes(item.id))
+        .map(item => ({ item: item.text, key: item.id, custom: false }));
       const custom = state.customChecklist
         .filter(c => c.sectionIndex === si)
         .map(c => ({ item: c.text, key: c.id, custom: true }));
@@ -749,75 +864,484 @@
           if (state.checked[key]) done++;
         });
       });
-      document.getElementById('checklist-badge').textContent = `${done}/${total}`;
-      const pct = total ? Math.round((done / total) * 100) : 0;
+      const remaining = total - done;
+      document.getElementById('checklist-badge').textContent = `${remaining} left`;
+      const pct = total ? Math.round((done / total) * 100) : 100;
       const bar = document.getElementById('checklist-bar');
       const txt = document.getElementById('checklist-progress-text');
+      const doneBtn = document.getElementById('toggle-done-checklist-btn');
       if (bar) bar.style.width = pct + '%';
-      if (txt) txt.textContent = `${done} of ${total} done (${pct}%)`;
+      if (txt) txt.textContent = `${remaining} left • ${done} of ${total} done (${pct}%)`;
+      if (doneBtn) {
+        doneBtn.textContent = showDoneChecklist ? `Hide done (${done})` : `Show done (${done})`;
+        doneBtn.classList.toggle('bg-emerald-500/15', showDoneChecklist);
+        doneBtn.classList.toggle('text-emerald-700', showDoneChecklist);
+        doneBtn.classList.toggle('dark:text-emerald-300', showDoneChecklist);
+      }
     }
 
     function renderChecklist() {
       const q = (document.getElementById('checklist-search')?.value || '').toLowerCase();
-      document.getElementById('checklist-container').innerHTML = CHECKLIST_DATA.map((sec, si) => {
+      const sectionsHtml = CHECKLIST_DATA.map((sec, si) => {
         const allItems = getSectionChecklistItems(si);
-        const filtered = allItems.filter(x => !q || x.item.toLowerCase().includes(q));
-        if (!filtered.length) return '';
-        const secDone = allItems.filter(x => state.checked[x.key]).length;
-        const isOpen = q ? true : openSection === si;
+        const visibleItems = allItems.filter(x => {
+          if (!showDoneChecklist && state.checked[x.key]) return false;
+          if (q && !x.item.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (!visibleItems.length) return '';
+        const secRemaining = allItems.filter(x => !state.checked[x.key]).length;
+        const isOpen = q ? true : (openSection === -2 || openSection === si);
         return `
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden">
             <button onclick="toggleSection(${si})" class="w-full p-4 flex items-center justify-between text-left gap-2">
               <span class="text-base font-bold">${sec.section}</span>
-              <span class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-${sec.color}-500/15 text-${sec.color}-600 dark:text-${sec.color}-300 shrink-0">${secDone}/${allItems.length}</span>
+              <span class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-${sec.color}-500/15 text-${sec.color}-600 dark:text-${sec.color}-300 shrink-0">${secRemaining} left</span>
             </button>
-            ${isOpen ? `<div class="px-4 pb-4 space-y-2">${filtered.map(({ item, key, custom }) => {
+            ${isOpen ? `<div class="px-4 pb-4 space-y-2">${visibleItems.map(({ item, key, custom }) => {
               const isDone = !!state.checked[key];
               return `
-                <div class="flex items-start gap-2.5 p-2.5 rounded-2xl border border-[var(--border)] ${isDone ? 'opacity-55 bg-[var(--secondary)]' : ''}">
+                <div class="flex items-start gap-2.5 p-2.5 rounded-2xl border border-[var(--border)] ${isDone ? 'opacity-60 bg-[var(--secondary)]' : ''}">
                   <label class="flex-1 min-w-0 flex items-start gap-3 cursor-pointer">
                     <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${key}')" class="w-4 h-4 mt-1 accent-emerald-500 shrink-0" />
-                    <span class="text-sm leading-snug break-words ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${custom ? escapeHtml(item) : item}</span>
+                    <span class="text-sm leading-snug break-words ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(item)}</span>
                   </label>
-                  ${custom ? `<button onclick="deleteCustomChecklistItem('${key}')" title="Remove item" class="text-[var(--muted-foreground)] px-1 text-sm shrink-0">✕</button>` : ''}
+                  <button onclick="dismissChecklistItem('${key}', ${custom})" title="Remove item" class="text-[var(--muted-foreground)] px-1 text-sm shrink-0">✕</button>
                 </div>
               `;
             }).join('')}</div>` : ''}
           </div>
         `;
       }).join('');
+
+      document.getElementById('checklist-container').innerHTML = sectionsHtml || `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 text-center space-y-1.5">
+          <div class="text-2xl">🎉</div>
+          <div class="text-base font-bold">${q ? 'No matching items' : 'All caught up!'}</div>
+          <div class="text-sm text-[var(--muted-foreground)]">${q ? 'Try a different search.' : 'Every active checklist item is done. Tap "Show done" above to review completed items.'}</div>
+        </div>
+      `;
       updateChecklistBadge();
     }
 
-    function quickDoorDash(label) {
+    // ==================== DOORDASH ORDERS, OCR & EAT-BY TRACKER ====================
+    function localIsoDate(dt) {
+      const d = dt ? new Date(dt) : new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(ymd) {
+      if (!ymd || typeof ymd !== 'string') return new Date();
+      const m = ymd.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return new Date(ymd);
+      return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    }
+
+    function formatShortDate(ymd) {
+      return parseLocalDate(ymd).toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+
+    function estimateFoodShelfLife(itemName) {
+      const s = String(itemName || '').toLowerCase();
+      if (/\b(?:sushi|sashimi|poke|nigiri|chirashi|tartare|oyster|raw\s+fish|spicy\s+tuna|california\s+roll|rainbow\s+roll|salmon\s+roll|hand\s+roll)\b/.test(s)) {
+        return { days: 1, category: 'raw fish' };
+      }
+      if (/\b(?:salmon|seafood|fish|shrimp|prawn|crab|lobster|tuna|cod|halibut|scallop|calamari|unagi|eel|mackerel|trout)\b/.test(s)) {
+        return { days: 2, category: 'seafood' };
+      }
+      if (/\b(?:salad|greens|avocado|guac|smoothie|acai|juice|ceviche|slaw|cut\s+fruit)\b/.test(s)) {
+        return { days: 2, category: 'fresh' };
+      }
+      if (/\b(?:cookie|brownie|muffin|pastry|croissant|bread|cake|donut|scone|bagel|chips|crackers|granola|mochi|tea\s+bag|matcha\s+latte|latte|coffee|drink|boba)\b/.test(s)) {
+        return { days: 4, category: 'bakery/drink' };
+      }
+      return { days: 3, category: 'leftovers' };
+    }
+
+    function formatEatByInfo(orderDateStr, days) {
+      const ordered = parseLocalDate(orderDateStr);
+      const eatBy = new Date(ordered);
+      eatBy.setDate(eatBy.getDate() + (days || 3));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      eatBy.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((eatBy.getTime() - today.getTime()) / 86400000);
+      const labelDate = eatBy.toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+      if (diffDays < 0) {
+        return {
+          text: `⚠️ Past eat-by ${labelDate} — check before eating`,
+          cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold'
+        };
+      }
+      if (diffDays === 0) {
+        return {
+          text: `⏰ Eat by today (${labelDate})`,
+          cls: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold'
+        };
+      }
+      if (diffDays === 1) {
+        return {
+          text: `Eat by tomorrow (${labelDate})`,
+          cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold'
+        };
+      }
+      return {
+        text: `Eat by ${labelDate}`,
+        cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold'
+      };
+    }
+
+    function normalizeDoorDashOrders() {
+      let changed = false;
+      state.doordash = (state.doordash || []).map(entry => {
+        if (Array.isArray(entry.items)) return entry;
+        changed = true;
+        const raw = String(entry.item || 'Order');
+        let restaurant = 'DoorDash Order';
+        let itemsList = [raw];
+        if (raw.includes('—')) {
+          const parts = raw.split('—');
+          restaurant = parts[0].trim();
+          itemsList = parts.slice(1).join('—').split(',').map(x => x.trim()).filter(Boolean);
+        } else if (raw.includes(':')) {
+          const parts = raw.split(':');
+          restaurant = parts[0].trim();
+          itemsList = parts.slice(1).join(':').split(',').map(x => x.trim()).filter(Boolean);
+        }
+        return {
+          id: entry.id || ('d_' + Date.now()),
+          date: entry.date || localIsoDate(),
+          restaurant,
+          items: itemsList.map((name, idx) => {
+            const shelf = estimateFoodShelfLife(name);
+            return { id: `di_${Date.now()}_${idx}`, name, eaten: false, eatByDays: shelf.days, category: shelf.category };
+          })
+        };
+      });
+      if (changed) saveState();
+    }
+
+    function createDoorDashOrder(restaurant, dateStr, itemNames) {
+      const cleanNames = (itemNames || []).map(x => String(x).trim()).filter(Boolean);
+      if (!cleanNames.length) return null;
+      const order = {
+        id: 'd_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        date: dateStr || localIsoDate(),
+        restaurant: (restaurant || 'DoorDash Order').trim(),
+        items: cleanNames.map((name, idx) => {
+          const shelf = estimateFoodShelfLife(name);
+          return {
+            id: `di_${Date.now()}_${idx}_${Math.floor(Math.random() * 1000)}`,
+            name,
+            eaten: false,
+            eatByDays: shelf.days,
+            category: shelf.category
+          };
+        })
+      };
+      state.doordash.unshift(order);
+      saveState();
+      renderDoorDash();
+      return order;
+    }
+
+    function quickDoorDash(restaurant, itemsArr) {
       const dateEl = document.getElementById('dd-date');
-      const date = (dateEl && dateEl.value) ? dateEl.value : new Date().toISOString().slice(0, 10);
-      state.doordash.unshift({ id: 'd_' + Date.now(), date, item: label });
-      saveState(); renderDoorDash();
+      const date = (dateEl && dateEl.value) ? dateEl.value : localIsoDate();
+      createDoorDashOrder(restaurant, date, itemsArr);
     }
 
     function addDoorDash() {
       const dateEl = document.getElementById('dd-date');
       const itemEl = document.getElementById('dd-item');
-      const item = itemEl.value.trim();
-      if (!item) return;
-      const date = (dateEl && dateEl.value) ? dateEl.value : new Date().toISOString().slice(0, 10);
-      state.doordash.unshift({ id: 'd_' + Date.now(), date, item });
-      itemEl.value = ''; saveState(); renderDoorDash();
+      const raw = itemEl.value.trim();
+      if (!raw) return;
+      const date = (dateEl && dateEl.value) ? dateEl.value : localIsoDate();
+      let restaurant = 'DoorDash Order';
+      let itemsPart = raw;
+      if (raw.includes(':')) {
+        const idx = raw.indexOf(':');
+        restaurant = raw.slice(0, idx).trim() || restaurant;
+        itemsPart = raw.slice(idx + 1).trim();
+      } else if (raw.includes('—')) {
+        const idx = raw.indexOf('—');
+        restaurant = raw.slice(0, idx).trim() || restaurant;
+        itemsPart = raw.slice(idx + 1).trim();
+      }
+      const items = itemsPart.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      createDoorDashOrder(restaurant, date, items.length ? items : [raw]);
+      itemEl.value = '';
     }
 
-    function deleteDoorDash(id) { state.doordash = state.doordash.filter(d => d.id !== id); saveState(); renderDoorDash(); }
+    function toggleDoorDashItem(orderId, itemId) {
+      const order = state.doordash.find(o => o.id === orderId);
+      if (!order) return;
+      const item = order.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.eaten = !item.eaten;
+      saveState();
+      renderDoorDash();
+    }
+
+    function addExtraDoorDashItem(orderId) {
+      const order = state.doordash.find(o => o.id === orderId);
+      if (!order) return;
+      const name = prompt(`Add another item from ${order.restaurant}:`);
+      if (!name || !name.trim()) return;
+      const shelf = estimateFoodShelfLife(name.trim());
+      order.items.push({
+        id: 'di_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name: name.trim(),
+        eaten: false,
+        eatByDays: shelf.days,
+        category: shelf.category
+      });
+      saveState();
+      renderDoorDash();
+    }
+
+    function deleteDoorDash(id) {
+      state.doordash = state.doordash.filter(d => d.id !== id);
+      saveState();
+      renderDoorDash();
+    }
+
+    function toggleShowEatenDoorDash() {
+      showEatenDoorDash = !showEatenDoorDash;
+      renderDoorDash();
+    }
+
+    // On-demand Tesseract.js OCR loader for DoorDash screenshots
+    let tesseractLoadPromise = null;
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractLoadPromise) return tesseractLoadPromise;
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR unavailable'));
+        s.onerror = () => reject(new Error('Could not load OCR library'));
+        document.head.appendChild(s);
+      });
+      return tesseractLoadPromise;
+    }
+
+    function parseDoorDashOCR(rawText) {
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map(l => l.replace(/\s+/g, ' ').trim())
+        .filter(l => l.length >= 2);
+
+      // 1) Try to extract order date
+      let parsedDate = localIsoDate();
+      const months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+      const fullText = lines.join(' ');
+      const mMonth = fullText.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?\b/i);
+      const mSlash = !mMonth && fullText.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/);
+      if (mMonth) {
+        const mon = months[mMonth[1].slice(0, 3).toLowerCase()];
+        const day = parseInt(mMonth[2], 10);
+        const yr = mMonth[3] ? parseInt(mMonth[3], 10) : new Date().getFullYear();
+        if (mon !== undefined && day >= 1 && day <= 31) parsedDate = localIsoDate(new Date(yr, mon, day));
+      } else if (mSlash) {
+        const mon = parseInt(mSlash[1], 10) - 1;
+        const day = parseInt(mSlash[2], 10);
+        let yr = parseInt(mSlash[3], 10);
+        if (yr < 100) yr += 2000;
+        if (mon >= 0 && mon <= 11 && day >= 1 && day <= 31) parsedDate = localIsoDate(new Date(yr, mon, day));
+      } else if (/\byesterday\b/i.test(fullText)) {
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        parsedDate = localIsoDate(y);
+      }
+
+      // 2) Filter out DoorDash receipt/UI chrome to isolate Restaurant + Food Items
+      const uiNoiseRe = /^(?:doordash|order\s*(?:details|summary|completed|again|from|placed|#|id)|delivered|your\s+order|receipt|view\s+receipt|get\s+help|help|reorder|rate\s+your|subtotal|delivery\s+fee|service\s+fee|fees|estimated\s+tax|tax|taxes|dasher\s+tip|tip|total|paid|payment|apple\s+pay|visa|mastercard|amex|credit|debit|discount|promo|dashpass|items?|summary|drop-?off|leave\s+at|hand\s+it|instructions|special\s+instructions|completed|track|support|back|done|close|share|save|\$?\d+[\.,]\d{2}|^\d{1,2}:\d{2}\s*(?:am|pm)?$)/i;
+
+      let restaurant = '';
+      const items = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i];
+        // Stop scanning items once we hit totals section
+        if (/^(?:subtotal|delivery\s+fee|service\s+fee|estimated\s+tax|dasher\s+tip|total\b)/i.test(line)) break;
+
+        // Strip trailing prices like "$14.50" or "14.50"
+        const hadQtyPrefix = /^\d+\s*[x×]\s+/i.test(line) || /^[1-9]\s+[A-Za-z]/.test(line);
+        const hadPrice = /\$\s*\d+\.\d{2}/.test(line);
+        line = line
+          .replace(/\$\s*\d+(?:[.,]\d{2})?/g, '')
+          .replace(/^[•·\-–—*]\s*/, '')
+          .replace(/^\d+\s*[x×]\s*/i, '')
+          .replace(/^[1-9]\s+(?=[A-Za-z])/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!line || line.length < 3 || uiNoiseRe.test(line)) continue;
+        if (/^\d[\d\s:\/.,%()-]*$/.test(line)) continue;
+        if (/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b/i.test(line) && line.length < 28) continue;
+
+        if (!restaurant && !hadQtyPrefix && !hadPrice && i <= 6) {
+          restaurant = line;
+        } else {
+          if (!items.includes(line)) items.push(line);
+        }
+      }
+
+      return {
+        restaurant: restaurant || 'DoorDash Order',
+        date: parsedDate,
+        items
+      };
+    }
+
+    async function handleDoorDashPhoto(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      inputEl.value = '';
+
+      const statusEl = document.getElementById('dd-ocr-status');
+      const draftBox = document.getElementById('dd-draft-box');
+      const thumbEl = document.getElementById('dd-draft-thumb');
+      const restEl = document.getElementById('dd-draft-restaurant');
+      const dateEl = document.getElementById('dd-draft-date');
+      const itemsEl = document.getElementById('dd-draft-items');
+
+      // Show screenshot thumbnail immediately
+      if (thumbEl) {
+        const previewUrl = URL.createObjectURL(file);
+        thumbEl.src = previewUrl;
+        thumbEl.classList.remove('hidden');
+      }
+
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = '🔍 Loading screenshot reader...';
+      }
+
+      try {
+        const Tesseract = await loadTesseract();
+        const result = await Tesseract.recognize(file, 'eng', {
+          logger: (m) => {
+            if (statusEl && m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              statusEl.textContent = `🔍 Reading your DoorDash screenshot (${pct}%)...`;
+            }
+          }
+        });
+        const parsed = parseDoorDashOCR(result?.data?.text || '');
+        if (restEl) restEl.value = parsed.restaurant;
+        if (dateEl) dateEl.value = parsed.date;
+        if (itemsEl) {
+          itemsEl.value = parsed.items.join('\n');
+          autoGrowTextarea(itemsEl);
+        }
+        if (draftBox) draftBox.classList.remove('hidden');
+        if (statusEl) {
+          statusEl.textContent = parsed.items.length
+            ? `✅ Found ${parsed.items.length} item${parsed.items.length === 1 ? '' : 's'} — review or tweak below, then tap Save Order Checklist.`
+            : '📸 Screenshot loaded! Type or edit the food items below (one per line), then tap Save Order Checklist.';
+        }
+      } catch (err) {
+        if (restEl) restEl.value = '';
+        if (dateEl) dateEl.value = localIsoDate();
+        if (itemsEl) { itemsEl.value = ''; autoGrowTextarea(itemsEl); }
+        if (draftBox) draftBox.classList.remove('hidden');
+        if (statusEl) {
+          statusEl.textContent = '📸 Could not auto-read text from that image — enter the restaurant & items below while viewing your screenshot.';
+        }
+      }
+    }
+
+    function cancelDoorDashDraft() {
+      document.getElementById('dd-draft-box')?.classList.add('hidden');
+      document.getElementById('dd-ocr-status')?.classList.add('hidden');
+    }
+
+    function saveDoorDashDraft() {
+      const rest = document.getElementById('dd-draft-restaurant')?.value.trim() || 'DoorDash Order';
+      const date = document.getElementById('dd-draft-date')?.value || localIsoDate();
+      const rawItems = document.getElementById('dd-draft-items')?.value || '';
+      const items = rawItems.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!items.length) {
+        alert('Please enter at least one food item.');
+        return;
+      }
+      createDoorDashOrder(rest, date, items);
+      cancelDoorDashDraft();
+    }
 
     function renderDoorDash() {
+      normalizeDoorDashOrders();
       const dateEl = document.getElementById('dd-date');
-      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
-      document.getElementById('doordash-count').textContent = state.doordash.length;
-      document.getElementById('doordash-list').innerHTML = state.doordash.map(d => `
-        <div class="text-sm rounded-xl bg-[var(--secondary)] px-3 py-2 flex items-center justify-between gap-2">
-          <span><span class="font-bold text-amber-600 dark:text-amber-300">${escapeHtml(d.date)}:</span> ${escapeHtml(d.item)}</span>
-          <button onclick="deleteDoorDash('${d.id}')" class="text-[var(--muted-foreground)] px-1">✕</button>
-        </div>
-      `).join('');
+      if (dateEl && !dateEl.value) dateEl.value = localIsoDate();
+
+      let totalUneaten = 0;
+      let totalEaten = 0;
+      state.doordash.forEach(o => {
+        o.items.forEach(i => { if (i.eaten) totalEaten++; else totalUneaten++; });
+      });
+
+      document.getElementById('doordash-count').textContent = `${totalUneaten} left`;
+      const toggleBtn = document.getElementById('toggle-eaten-dd-btn');
+      if (toggleBtn) {
+        if (totalEaten > 0) {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.textContent = showEatenDoorDash ? `Hide eaten (${totalEaten})` : `Show eaten (${totalEaten})`;
+        } else {
+          toggleBtn.classList.add('hidden');
+        }
+      }
+
+      const visibleOrders = state.doordash.filter(o => {
+        const remaining = o.items.filter(i => !i.eaten).length;
+        return showEatenDoorDash ? true : remaining > 0;
+      });
+
+      const listEl = document.getElementById('doordash-list');
+      if (!visibleOrders.length) {
+        listEl.innerHTML = `<div class="text-sm text-[var(--muted-foreground)] rounded-2xl bg-[var(--secondary)] px-3.5 py-2.5">${totalEaten > 0 ? 'All logged DoorDash leftovers have been eaten! 🎉' : 'Upload an order screenshot or log a meal above to track leftovers & Eat-By dates.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visibleOrders.map(order => {
+        const remainingItems = order.items.filter(i => !i.eaten);
+        const visibleItems = showEatenDoorDash ? order.items : remainingItems;
+        return `
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold leading-snug">${escapeHtml(order.restaurant)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Ordered ${formatShortDate(order.date)} • ${remainingItems.length} of ${order.items.length} left</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="addExtraDoorDashItem('${order.id}')" class="tap text-xs px-2 py-1 rounded-xl bg-[var(--secondary)] font-semibold">+ Item</button>
+                <button onclick="deleteDoorDash('${order.id}')" title="Delete order" class="text-[var(--muted-foreground)] px-1 text-sm">✕</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              ${visibleItems.map(item => {
+                const eatBy = formatEatByInfo(order.date, item.eatByDays);
+                return `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-2xl border border-[var(--border)] cursor-pointer ${item.eaten ? 'opacity-55 bg-[var(--secondary)]' : 'bg-[var(--card)]'}">
+                    <input type="checkbox" ${item.eaten ? 'checked' : ''} onchange="toggleDoorDashItem('${order.id}', '${item.id}')" class="w-4 h-4 mt-1 accent-emerald-500 shrink-0" />
+                    <div class="flex-1 min-w-0">
+                      <div class="text-sm font-medium leading-snug break-words ${item.eaten ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(item.name)}</div>
+                      ${item.eaten
+                        ? `<span class="inline-block mt-1 text-xs text-[var(--muted-foreground)]">Eaten ✓</span>`
+                        : `<span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-lg ${eatBy.cls}">${eatBy.text}</span>`
+                      }
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     const FIBER_ITEMS = [
@@ -1422,22 +1946,16 @@
 
     function detectChecklistSection(raw) {
       const s = raw.toLowerCase();
-      if (/to\s+(?:my\s+|the\s+)?hospital\s*bag/.test(s)) return 2;
-      if (/to\s+(?:my\s+|the\s+)?feeding/.test(s)) return 1;
-      if (/to\s+(?:my\s+|the\s+)?pre-?op/.test(s)) return 0;
-      if (/to\s+(?:my\s+|the\s+)?(?:baby|partner|big sis)/.test(s)) return 3;
-      if (/to\s+(?:my\s+|the\s+)?(?:home|to-?dos?)/.test(s)) return 4;
-      if (/pre-?op|npo|hibiclens|pediatrician|insurance/.test(s)) return 0;
+      if (/to\s+(?:my\s+|the\s+)?(?:feeding|milk)/.test(s)) return 1;
+      if (/to\s+(?:my\s+|the\s+)?(?:home|to-?dos?)/.test(s)) return 0;
       if (/feed|milk|formula|bottle|pump|nipple|nursing|sports bra|cabbage|sudafed|peppermint/.test(s)) return 1;
-      if (/hospital bag|pack |pajama|robe|slipper|charger|toiletr|peri bottle|underwear|loungewear/.test(s)) return 2;
-      if (/baby|partner|big sis|advent|car seat|sleeper|diaper|wipe/.test(s)) return 3;
-      return 4;
+      return 0;
     }
 
     function addCustomChecklistItem(text, sectionIndex) {
       const item = {
         id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        sectionIndex: typeof sectionIndex === 'number' ? sectionIndex : 4,
+        sectionIndex: (typeof sectionIndex === 'number' && sectionIndex < CHECKLIST_DATA.length) ? sectionIndex : 0,
         text: text.trim()
       };
       state.customChecklist.push(item);
@@ -1454,7 +1972,7 @@
       // 1) Status / Summary / Help
       if (/^(?:help|\?|what can you do)$/i.test(lower)) {
         pushChatMessage('assistant',
-          'You can type or use 🎙️ Voice Memo for anything:\n• "Remind me in 2 hours to take meds"\n• "Remind me tomorrow at 9am to call pediatrician"\n• "Add nipple cream to hospital bag"\n• "Note: feeling stronger today"\n• "DoorDash Delica salmon bowl"\n• "Did a walk", "Took meds", "Ate oats", or "Feeling tired"\n• "What\'s due today?"');
+          'You can type or use 🎙️ Voice Memo for anything:\n• "Remind me in 2 hours to take meds"\n• "Remind me tomorrow at 9am to call pediatrician"\n• "Add call pediatrician to checklist"\n• "Note: feeling stronger today"\n• "DoorDash Delica: Salmon Bowl, Miso Soup"\n• "Did a walk", "Took meds", "Ate oats", or "Feeling tired"\n• "What\'s due today?"');
         return;
       }
 
@@ -1498,25 +2016,36 @@
         return;
       }
 
-      // 4) DoorDash / Meal Order
+      // 4) DoorDash / Meal Order (itemized with Eat-By dates)
       const ddMatch = text.match(/^(?:please\s+)?(?:log\s+)?(?:doordash|door\s*dash|ordered|order\s+from|delivery)[:\s-]+(.+)$/i);
       if (ddMatch) {
-        const item = ddMatch[1].trim();
-        const date = new Date().toISOString().slice(0, 10);
-        const d = { id: 'd_' + Date.now(), date, item };
-        state.doordash.unshift(d);
-        saveState();
-        renderDoorDash();
-        pushChatMessage('assistant', `🛵 Logged DoorDash order: "${item}" (${date})`, { kind: 'doordash', itemId: d.id });
+        const body = ddMatch[1].trim();
+        const date = localIsoDate();
+        let restaurant = 'DoorDash Order';
+        let itemsPart = body;
+        if (body.includes(':')) {
+          const i = body.indexOf(':');
+          restaurant = body.slice(0, i).trim() || restaurant;
+          itemsPart = body.slice(i + 1).trim();
+        } else if (body.includes('—')) {
+          const i = body.indexOf('—');
+          restaurant = body.slice(0, i).trim() || restaurant;
+          itemsPart = body.slice(i + 1).trim();
+        }
+        const items = itemsPart.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+        const order = createDoorDashOrder(restaurant, date, items.length ? items : [body]);
+        const summaryLines = order.items.map(it => `• ${it.name} (${formatEatByInfo(order.date, it.eatByDays).text})`).join('\n');
+        pushChatMessage('assistant',
+          `🛵 Logged ${order.restaurant} (${formatShortDate(order.date)}):\n${summaryLines}`,
+          { kind: 'doordash', itemId: order.id });
         return;
       }
 
       // 5) Checklist additions
-      const chkToMatch = text.match(/^(?:please\s+)?add\s+(.+?)\s+to\s+(?:my\s+|the\s+)?(checklist|hospital\s*bag|feeding|pre-?op|baby|partner|home|to-?dos?)\s*$/i);
+      const chkToMatch = text.match(/^(?:please\s+)?add\s+(.+?)\s+to\s+(?:my\s+|the\s+)?(checklist|feeding|milk|home|to-?dos?)\s*$/i);
       const chkPrefixMatch = !chkToMatch && text.match(/^(?:please\s+)?(?:add\s+to\s+(?:my\s+)?checklist|checklist|to-?do|add|buy|pack|bring|return|pick\s+up)[:\s-]+(.+)$/i);
       if (chkToMatch || chkPrefixMatch) {
         let itemText = chkToMatch ? chkToMatch[1].trim() : chkPrefixMatch[1].trim();
-        // Preserve action verb when user wrote "buy X" / "pack X" / "return X" / "bring X" / "pick up X"
         const keepVerb = text.match(/^(?:please\s+)?(buy|pack|bring|return|pick\s+up)\s+(.+)$/i);
         if (keepVerb && !chkToMatch) {
           itemText = keepVerb[1].charAt(0).toUpperCase() + keepVerb[1].slice(1) + ' ' + keepVerb[2].trim();
@@ -1677,9 +2206,9 @@
           <ul class="text-xs text-[var(--muted-foreground)] space-y-1 list-disc pl-4">
             <li><b>"Remind me in 2 hours to take meds"</b></li>
             <li><b>"Remind me tomorrow at 9am to call pediatrician"</b></li>
-            <li><b>"Add nipple cream to hospital bag"</b></li>
+            <li><b>"Add call pediatrician to checklist"</b></li>
             <li><b>"Note: felt good after my walk today"</b></li>
-            <li><b>"Did a walk"</b> / <b>"Ate oats"</b> / <b>"DoorDash Delica"</b></li>
+            <li><b>"DoorDash Delica: Salmon Bowl, Miso Soup"</b></li>
           </ul>
         </div>
       `;
