@@ -98,6 +98,7 @@
           <span id="chat-fab-badge" class="hidden px-1.5 py-0.5 rounded-full bg-white text-rose-600 text-[11px] font-extrabold leading-none">0</span>
         </button>
         <span id="checklist-badge" class="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">0/0</span>
+        <button onclick="openBackupModal()" title="Backup &amp; Transfer" class="tap px-2 py-1.5 rounded-xl bg-[var(--secondary)] text-sm">💾</button>
         <button onclick="lockApp()" title="Lock" class="tap px-2 py-1.5 rounded-xl bg-[var(--secondary)] text-sm">🔒</button>
       </div>
     </div>
@@ -505,6 +506,65 @@
           >
             Send
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup & Transfer Modal -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-[46] bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="closeBackupModal()" class="absolute inset-0"></div>
+    <div class="relative w-full max-w-xl max-h-[88dvh] bg-[var(--background)] border border-[var(--border)] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[var(--card)] border-b border-[var(--border)] px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="text-base font-bold">💾 Backup &amp; Transfer</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Move your data between phones or save a backup</p>
+        </div>
+        <button onclick="closeBackupModal()" class="tap px-3 py-1.5 rounded-xl bg-[var(--secondary)] text-sm font-bold">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4" style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));">
+        <!-- Current Device Summary -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Saved on this phone</div>
+          <div id="backup-summary" class="text-sm font-semibold">Loading...</div>
+        </div>
+
+        <!-- Step 1: Export from Old Phone -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold">1. Export from Old Phone</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Copies all DoorDash orders, notes, reminders, checklist &amp; logs.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="copyBackupCode()" id="copy-backup-btn" class="tap py-2.5 px-3.5 rounded-xl bg-rose-500 text-white text-sm font-bold">📋 Copy Backup Code</button>
+            <button type="button" onclick="shareBackupCode()" class="tap py-2.5 px-3.5 rounded-xl bg-violet-600 text-white text-sm font-bold">📤 Share / AirDrop</button>
+          </div>
+          <button type="button" onclick="downloadBackupFile()" class="tap w-full py-2 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-sm font-semibold">⬇️ Download Backup File (.json)</button>
+          <div id="backup-export-box" class="hidden space-y-1.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Backup code (tap &amp; copy if needed):</div>
+            <textarea id="backup-export-text" readonly rows="3" onclick="this.select()" class="w-full text-xs font-mono px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></textarea>
+          </div>
+        </div>
+
+        <!-- Step 2: Restore on New Phone -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold">2. Restore on New Phone</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Paste the backup code from your old phone, or upload the .json file.</p>
+          </div>
+          <textarea
+            id="backup-import-text"
+            rows="3"
+            placeholder="Paste backup code here (PP_HUB_BACKUP:...)..."
+            class="w-full text-base px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] resize-none focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          ></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input id="backup-file-input" type="file" accept=".json,.txt,application/json,text/plain" onchange="restoreBackupFile(this)" class="hidden" />
+            <button type="button" onclick="document.getElementById('backup-file-input').click()" class="tap px-3.5 py-2.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-sm font-semibold">📁 Upload File</button>
+            <button type="button" onclick="restoreBackupFromInput()" class="tap px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">♻️ Restore Backup</button>
+          </div>
+          <div id="backup-status" class="hidden text-sm rounded-xl px-3 py-2"></div>
         </div>
       </div>
     </div>
@@ -1005,13 +1065,14 @@
         let itemsList = [raw];
         if (raw.includes('—')) {
           const parts = raw.split('—');
-          restaurant = parts[0].trim();
+          restaurant = parts[0].trim() || restaurant;
           itemsList = parts.slice(1).join('—').split(',').map(x => x.trim()).filter(Boolean);
         } else if (raw.includes(':')) {
           const parts = raw.split(':');
-          restaurant = parts[0].trim();
+          restaurant = parts[0].trim() || restaurant;
           itemsList = parts.slice(1).join(':').split(',').map(x => x.trim()).filter(Boolean);
         }
+        if (!itemsList.length) itemsList = [raw];
         return {
           id: entry.id || ('d_' + Date.now()),
           date: entry.date || localIsoDate(),
@@ -1104,7 +1165,9 @@
       renderDoorDash();
     }
 
-    function deleteDoorDash(id) {
+    function deleteDoorDash(id, skipConfirm) {
+      const target = state.doordash.find(d => d.id === id);
+      if (!skipConfirm && target && !confirm(`Remove "${target.restaurant}" order from DoorDash log?`)) return;
       state.doordash = state.doordash.filter(d => d.id !== id);
       saveState();
       renderDoorDash();
@@ -2183,7 +2246,7 @@
       if (kind === 'reminder') deleteReminder(itemId);
       else if (kind === 'checklist') deleteCustomChecklistItem(itemId);
       else if (kind === 'note') deleteNote(itemId);
-      else if (kind === 'doordash') deleteDoorDash(itemId);
+      else if (kind === 'doordash') deleteDoorDash(itemId, true);
       msg.text = '↩️ Undone.';
       msg.meta = null;
       saveState();
@@ -2280,6 +2343,168 @@
 
       box.innerHTML = welcome + itemsHtml;
       box.scrollTop = box.scrollHeight;
+    }
+
+    // ==================== BACKUP & DEVICE TRANSFER ====================
+    function encodeBackupString(obj) {
+      const json = JSON.stringify({ app: 'postpartum_hub', version: 1, exportedAt: new Date().toISOString(), data: obj });
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return 'PP_HUB_BACKUP:' + btoa(bin);
+    }
+
+    function decodeBackupString(rawText) {
+      const trimmed = String(rawText || '').trim();
+      if (!trimmed) throw new Error('Paste a backup code or upload a backup file first.');
+      let jsonStr = trimmed;
+      if (trimmed.startsWith('PP_HUB_BACKUP:')) {
+        const b64 = trimmed.slice('PP_HUB_BACKUP:'.length).replace(/\s+/g, '');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        jsonStr = new TextDecoder().decode(bytes);
+      }
+      const parsed = JSON.parse(jsonStr);
+      const data = (parsed && parsed.app === 'postpartum_hub' && parsed.data) ? parsed.data : parsed;
+      if (!data || typeof data !== 'object') throw new Error('Invalid backup format.');
+      return data;
+    }
+
+    function updateBackupSummary() {
+      normalizeDoorDashOrders();
+      const ddOrders = (state.doordash || []).length;
+      const ddItems = (state.doordash || []).reduce((acc, o) => acc + (o.items ? o.items.length : 1), 0);
+      const notesCount = (state.notes || []).length;
+      const remCount = (state.reminders || []).filter(r => !r.done).length;
+      const checkedCount = Object.values(state.checked || {}).filter(Boolean).length;
+      const el = document.getElementById('backup-summary');
+      if (el) {
+        el.textContent = `${ddOrders} DoorDash order${ddOrders === 1 ? '' : 's'} (${ddItems} items) • ${notesCount} note${notesCount === 1 ? '' : 's'} • ${remCount} reminder${remCount === 1 ? '' : 's'} • ${checkedCount} checked`;
+      }
+    }
+
+    function setBackupStatus(msg, isError) {
+      const el = document.getElementById('backup-status');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.classList.remove('hidden');
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-sm rounded-xl px-3 py-2 bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-300 font-medium'
+        : 'text-sm rounded-xl px-3 py-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold';
+    }
+
+    function openBackupModal() {
+      updateBackupSummary();
+      setBackupStatus('');
+      document.getElementById('backup-export-box')?.classList.add('hidden');
+      document.getElementById('backup-modal')?.classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal')?.classList.add('hidden');
+    }
+
+    async function copyBackupCode() {
+      const code = encodeBackupString(state);
+      const exportBox = document.getElementById('backup-export-box');
+      const exportText = document.getElementById('backup-export-text');
+      const btn = document.getElementById('copy-backup-btn');
+      if (exportText) exportText.value = code;
+      if (exportBox) exportBox.classList.remove('hidden');
+      try {
+        await navigator.clipboard.writeText(code);
+        if (btn) { btn.textContent = '✅ Copied! Now paste on new phone'; setTimeout(() => btn.textContent = '📋 Copy Backup Code', 2500); }
+      } catch (e) {
+        if (exportText) { exportText.focus(); exportText.select(); }
+        if (btn) { btn.textContent = 'Tap code below to copy'; setTimeout(() => btn.textContent = '📋 Copy Backup Code', 2500); }
+      }
+    }
+
+    async function shareBackupCode() {
+      const code = encodeBackupString(state);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Postpartum Hub Backup', text: code });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      copyBackupCode();
+    }
+
+    function downloadBackupFile() {
+      const payload = JSON.stringify({ app: 'postpartum_hub', version: 1, exportedAt: new Date().toISOString(), data: state }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `postpartum-hub-backup-${localIsoDate()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function applyRestoredState(data) {
+      const defaults = {
+        phase: 'w12', halt: [], haltLogs: [], walks: [false, false, false, false],
+        care: { '💊 Meds': false, '💧 Water': false, '🌾 Fiber': false, '✨ Kegels': false, '🫁 Breath': false, '🩹 Incision': false },
+        fiber: {}, doordash: [], checked: {}, notes: DEFAULT_NOTES,
+        reminders: [], customChecklist: [], dismissedChecklist: [], chatHistory: []
+      };
+      const customList = Array.isArray(data.customChecklist)
+        ? data.customChecklist.map(c => ({
+            ...c,
+            sectionIndex: (typeof c.sectionIndex === 'number' && c.sectionIndex < CHECKLIST_DATA.length) ? c.sectionIndex : 0
+          }))
+        : [];
+      state = {
+        ...defaults,
+        ...data,
+        doordash: Array.isArray(data.doordash) ? data.doordash : [],
+        notes: Array.isArray(data.notes) ? data.notes : DEFAULT_NOTES,
+        reminders: Array.isArray(data.reminders) ? data.reminders : [],
+        customChecklist: customList,
+        dismissedChecklist: Array.isArray(data.dismissedChecklist) ? data.dismissedChecklist : [],
+        chatHistory: Array.isArray(data.chatHistory) ? data.chatHistory : []
+      };
+      normalizeDoorDashOrders();
+      saveState();
+      renderLiveShift(); renderReminders(); checkDueReminders(); renderHalt(); renderHaltLogs(); renderDaily(); renderDoorDash(); renderFiber(); renderRecoveryReminders(); renderChecklist(); renderNotes(); renderChat();
+      updateBackupSummary();
+      const ddOrders = state.doordash.length;
+      const notesCount = state.notes.length;
+      setBackupStatus(`✅ Restored! (${ddOrders} DoorDash order${ddOrders === 1 ? '' : 's'}, ${notesCount} note${notesCount === 1 ? '' : 's'}, and all tracker data)`, false);
+    }
+
+    function restoreBackupFromInput() {
+      const inp = document.getElementById('backup-import-text');
+      try {
+        const data = decodeBackupString(inp?.value || '');
+        applyRestoredState(data);
+        if (inp) inp.value = '';
+      } catch (e) {
+        setBackupStatus(`Could not restore: ${e.message || 'Invalid backup code.'}`, true);
+      }
+    }
+
+    function restoreBackupFile(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      inputEl.value = '';
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = decodeBackupString(reader.result);
+          applyRestoredState(data);
+        } catch (e) {
+          setBackupStatus(`Could not read backup file: ${e.message || 'Invalid file.'}`, true);
+        }
+      };
+      reader.readAsText(file);
     }
 
     if (sessionStorage.getItem('pp_hub_unlocked') === '1') {
